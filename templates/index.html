@@ -1,0 +1,2009 @@
+<!DOCTYPE html>
+
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+
+        name="viewport"
+
+        content="width=device-width, initial-scale=1.0"
+
+    >
+
+    <title>TrustBridge AI</title>
+
+    <style>
+
+        * {
+
+            box-sizing: border-box;
+
+            margin: 0;
+
+            padding: 0;
+
+        }
+
+        body {
+
+            min-height: 100vh;
+
+            display: flex;
+
+            justify-content: center;
+
+            align-items: center;
+
+            font-family:
+
+                Arial,
+
+                Helvetica,
+
+                sans-serif;
+
+            background:
+
+                linear-gradient(
+
+                    135deg,
+
+                    #06142d,
+
+                    #0b315b,
+
+                    #06142d
+
+                );
+
+            color: white;
+
+            padding: 20px;
+
+        }
+
+        .container {
+
+            width: 100%;
+
+            max-width: 760px;
+
+            padding: 45px;
+
+            border-radius: 25px;
+
+            background:
+
+                rgba(255, 255, 255, 0.10);
+
+            border:
+
+                1px solid
+
+                rgba(255, 255, 255, 0.15);
+
+            box-shadow:
+
+                0 25px 60px
+
+                rgba(0, 0, 0, 0.45);
+
+            backdrop-filter: blur(15px);
+
+        }
+
+        .logo {
+
+            text-align: center;
+
+            font-size: 44px;
+
+            font-weight: bold;
+
+            color: #00bfff;
+
+            margin-bottom: 10px;
+
+        }
+
+        .subtitle {
+
+            text-align: center;
+
+            color: #d7e5f5;
+
+            font-size: 18px;
+
+            margin-bottom: 35px;
+
+        }
+
+        .input-label {
+
+            display: block;
+
+            margin-bottom: 8px;
+
+            font-size: 15px;
+
+            color: #dbeafe;
+
+        }
+
+        input {
+
+            width: 100%;
+
+            padding: 17px;
+
+            border-radius: 12px;
+
+            border:
+
+                2px solid
+
+                #dbeafe;
+
+            font-size: 16px;
+
+            outline: none;
+
+            margin-bottom: 15px;
+
+        }
+
+        input:focus {
+
+            border-color: #00bfff;
+
+        }
+
+        button {
+
+            width: 100%;
+
+            padding: 17px;
+
+            border: none;
+
+            border-radius: 12px;
+
+            background:
+
+                linear-gradient(
+
+                    90deg,
+
+                    #008cff,
+
+                    #0066ff
+
+                );
+
+            color: white;
+
+            font-size: 18px;
+
+            font-weight: bold;
+
+            cursor: pointer;
+
+            transition: 0.2s;
+
+        }
+
+        button:hover {
+
+            transform: translateY(-1px);
+
+            opacity: 0.92;
+
+        }
+
+        button:disabled {
+
+            opacity: 0.6;
+
+            cursor: not-allowed;
+
+            transform: none;
+
+        }
+
+        #result {
+
+            margin-top: 30px;
+
+        }
+
+        .result-card {
+
+            padding: 25px;
+
+            border-radius: 18px;
+
+            background:
+
+                rgba(255, 255, 255, 0.08);
+
+            border:
+
+                1px solid
+
+                rgba(255, 255, 255, 0.15);
+
+        }
+
+        .result-title {
+
+            font-size: 25px;
+
+            font-weight: bold;
+
+            margin-bottom: 15px;
+
+        }
+
+        .suspicious {
+
+            color: #ff6b6b;
+
+        }
+
+        .legitimate {
+
+            color: #4ade80;
+
+        }
+
+        .score {
+
+            font-size: 20px;
+
+            margin-bottom: 12px;
+
+        }
+
+        .risk {
+
+            font-size: 18px;
+
+            font-weight: bold;
+
+            margin-bottom: 20px;
+
+        }
+
+        .low-risk {
+
+            color: #4ade80;
+
+        }
+
+        .medium-risk {
+
+            color: #facc15;
+
+        }
+
+        .high-risk {
+
+            color: #ff6b6b;
+
+        }
+
+        .url-display {
+
+            padding: 12px;
+
+            margin-bottom: 20px;
+
+            border-radius: 10px;
+
+            background:
+
+                rgba(0, 0, 0, 0.20);
+
+            color: #bae6fd;
+
+            word-break: break-all;
+
+            font-size: 14px;
+
+        }
+
+        .section-title {
+
+            font-size: 17px;
+
+            font-weight: bold;
+
+            margin-top: 20px;
+
+            margin-bottom: 10px;
+
+            color: #dbeafe;
+
+        }
+
+        .indicator {
+
+            padding: 10px 12px;
+
+            margin-bottom: 8px;
+
+            border-radius: 9px;
+
+            background:
+
+                rgba(255, 255, 255, 0.07);
+
+            color: #e2e8f0;
+
+            font-size: 14px;
+
+        }
+
+        /* ==================================
+
+           WHY THIS SCORE
+
+           ================================== */
+
+        .explanation-box {
+
+            margin-top: 20px;
+
+            padding: 18px;
+
+            border-radius: 14px;
+
+            background:
+
+                rgba(0, 191, 255, 0.08);
+
+            border:
+
+                1px solid
+
+                rgba(125, 211, 252, 0.20);
+
+        }
+
+        .explanation-title {
+
+            font-size: 17px;
+
+            font-weight: bold;
+
+            color: #7dd3fc;
+
+            margin-bottom: 12px;
+
+        }
+
+        .explanation-text {
+
+            color: #dbeafe;
+
+            font-size: 14px;
+
+            line-height: 1.6;
+
+        }
+
+        .positive {
+
+            color: #4ade80;
+
+        }
+
+        .warning {
+
+            color: #facc15;
+
+        }
+
+        .danger {
+
+            color: #ff6b6b;
+
+        }
+
+        /* ==================================
+
+           SECURITY SIGNALS
+
+           ================================== */
+
+        .security-box {
+
+            margin-top: 20px;
+
+            padding: 18px;
+
+            border-radius: 14px;
+
+            background:
+
+                rgba(255, 255, 255, 0.05);
+
+            border:
+
+                1px solid
+
+                rgba(255, 255, 255, 0.12);
+
+        }
+
+        .security-title {
+
+            font-size: 17px;
+
+            font-weight: bold;
+
+            margin-bottom: 15px;
+
+            color: #dbeafe;
+
+        }
+
+        .security-summary {
+
+            padding: 12px;
+
+            margin-top: 15px;
+
+            border-radius: 10px;
+
+            background:
+
+                rgba(0, 0, 0, 0.20);
+
+            font-size: 14px;
+
+            color: #cbd5e1;
+
+        }
+
+        .security-safe {
+
+            color: #4ade80;
+
+        }
+
+        .security-warning {
+
+            color: #facc15;
+
+        }
+
+        .security-danger {
+
+            color: #ff6b6b;
+
+        }
+
+        .safe-message {
+
+            color: #cbd5e1;
+
+            line-height: 1.6;
+
+            font-size: 15px;
+
+            margin-top: 20px;
+
+        }
+
+        .footer {
+
+            margin-top: 25px;
+
+            text-align: center;
+
+            color: #94a3b8;
+
+            font-size: 12px;
+
+        }
+
+        .loading {
+
+            text-align: center;
+
+            color: #7dd3fc;
+
+            font-size: 18px;
+
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="logo">
+
+        TrustBridge AI
+
+    </div>
+
+    <p class="subtitle">
+
+        AI-Powered Digital Trust & Scam Detection
+
+    </p>
+
+    <label
+
+        class="input-label"
+
+        for="urlInput"
+
+    >
+
+        Website URL
+
+    </label>
+
+    <input
+
+        type="text"
+
+        id="urlInput"
+
+        placeholder="Enter a URL, e.g. https://www.google.com"
+
+    >
+
+    <button
+
+        id="checkButton"
+
+        onclick="checkWebsite()"
+
+    >
+
+        🔍 Analyze Website
+
+    </button>
+
+    <div id="result"></div>
+
+    <div class="footer">
+
+        TrustBridge AI analyzes URL-based risk signals
+
+        using machine learning.
+
+    </div>
+
+</div>
+
+<script>
+
+async function checkWebsite() {
+
+    const urlInput =
+
+        document.getElementById("urlInput");
+
+    const result =
+
+        document.getElementById("result");
+
+    const button =
+
+        document.getElementById("checkButton");
+
+    const url =
+
+        urlInput.value.trim();
+
+    // ==========================================
+
+    // EMPTY URL
+
+    // ==========================================
+
+    if (!url) {
+
+        result.innerHTML = `
+
+            <div class="result-card">
+
+                <div class="result-title suspicious">
+
+                    ⚠️ Please enter a URL
+
+                </div>
+
+            </div>
+
+        `;
+
+        return;
+
+    }
+
+    // ==========================================
+
+    // LOADING
+
+    // ==========================================
+
+    result.innerHTML = `
+
+        <div class="result-card">
+
+            <div class="loading">
+
+                🔍 Analyzing website...
+
+            </div>
+
+        </div>
+
+    `;
+
+    button.disabled = true;
+
+    try {
+
+        // ==========================================
+
+        // PREPARE URL
+
+        // ==========================================
+
+        let cleanUrl = url;
+
+        if (
+
+            !cleanUrl.startsWith("http://") &&
+
+            !cleanUrl.startsWith("https://")
+
+        ) {
+
+            cleanUrl =
+
+                "https://" + cleanUrl;
+
+        }
+
+        // ==========================================
+
+        // SEND URL TO BACKEND
+
+        // ==========================================
+
+        const response = await fetch(
+
+            "/predict",
+
+            {
+
+                method: "POST",
+
+                headers: {
+
+                    "Content-Type":
+
+                        "application/json"
+
+                },
+
+                body: JSON.stringify({
+
+                    url: cleanUrl
+
+                })
+
+            }
+
+        );
+
+        const data =
+
+            await response.json();
+
+        // ==========================================
+
+        // ERROR
+
+        // ==========================================
+
+        if (!response.ok) {
+
+            throw new Error(
+
+                data.error ||
+
+                "Prediction failed."
+
+            );
+
+        }
+
+        // ==========================================
+
+        // GET RESULTS
+
+        // ==========================================
+
+        const prediction =
+
+            data.prediction;
+
+        const confidence =
+
+            data.confidence;
+
+        const trustScore =
+
+            data.trust_score;
+
+        const riskLevel =
+
+            data.risk_level;
+
+        const featureData =
+
+            data.features || {};
+
+        // ==========================================
+
+        // BUILD INDICATORS
+
+        // ==========================================
+
+        const indicators = [];
+
+        if (
+
+            featureData.https_flag === 0
+
+        ) {
+
+            indicators.push(
+
+                "⚠️ HTTPS is not enabled"
+
+            );
+
+        } else {
+
+            indicators.push(
+
+                "✓ HTTPS connection detected"
+
+            );
+
+        }
+
+        if (
+
+            featureData.has_ip_address === 1
+
+        ) {
+
+            indicators.push(
+
+                "⚠️ IP address used instead of a domain name"
+
+            );
+
+        }
+
+        if (
+
+            featureData.has_hyphen_in_domain === 1
+
+        ) {
+
+            indicators.push(
+
+                "⚠️ Hyphen detected in domain"
+
+            );
+
+        }
+
+        if (
+
+            featureData.suspicious_file_extension === 1
+
+        ) {
+
+            indicators.push(
+
+                "⚠️ Suspicious file extension detected"
+
+            );
+
+        }
+
+        if (
+
+            featureData.subdomain_count > 2
+
+        ) {
+
+            indicators.push(
+
+                "⚠️ Multiple subdomain levels detected"
+
+            );
+
+        }
+
+        if (
+
+            featureData.query_param_count > 3
+
+        ) {
+
+            indicators.push(
+
+                "⚠️ Multiple query parameters detected"
+
+            );
+
+        }
+
+        if (
+
+            featureData.url_length > 100
+
+        ) {
+
+            indicators.push(
+
+                "⚠️ Unusually long URL"
+
+            );
+
+        }
+
+        if (
+
+            featureData.percentage_numeric_chars > 0.30
+
+        ) {
+
+            indicators.push(
+
+                "⚠️ High proportion of numeric characters"
+
+            );
+
+        }
+
+        if (
+
+            indicators.length === 0
+
+        ) {
+
+            indicators.push(
+
+                "✓ No major URL-level warning indicators detected"
+
+            );
+
+        }
+
+        // ==========================================
+
+        // SECURITY RISK BREAKDOWN
+
+        // ==========================================
+
+        const securitySignals = [];
+
+        let riskFactors = 0;
+
+        // HTTPS
+
+        if (
+
+            featureData.https_flag === 1
+
+        ) {
+
+            securitySignals.push(`
+
+                <div class="indicator security-safe">
+
+                    ✓ HTTPS enabled
+
+                </div>
+
+            `);
+
+        } else {
+
+            securitySignals.push(`
+
+                <div class="indicator security-danger">
+
+                    ⚠️ HTTPS not enabled
+
+                </div>
+
+            `);
+
+            riskFactors++;
+
+        }
+
+        // IP address
+
+        if (
+
+            featureData.has_ip_address === 1
+
+        ) {
+
+            securitySignals.push(`
+
+                <div class="indicator security-danger">
+
+                    ⚠️ IP address detected instead of a domain name
+
+                </div>
+
+            `);
+
+            riskFactors++;
+
+        } else {
+
+            securitySignals.push(`
+
+                <div class="indicator security-safe">
+
+                    ✓ No IP address detected
+
+                </div>
+
+            `);
+
+        }
+
+        // Suspicious extension
+
+        if (
+
+            featureData.suspicious_file_extension === 1
+
+        ) {
+
+            securitySignals.push(`
+
+                <div class="indicator security-danger">
+
+                    ⚠️ Suspicious file extension detected
+
+                </div>
+
+            `);
+
+            riskFactors++;
+
+        } else {
+
+            securitySignals.push(`
+
+                <div class="indicator security-safe">
+
+                    ✓ No suspicious file extension
+
+                </div>
+
+            `);
+
+        }
+
+        // URL length
+
+        if (
+
+            featureData.url_length > 100
+
+        ) {
+
+            securitySignals.push(`
+
+                <div class="indicator security-warning">
+
+                    ⚠️ Unusually long URL
+
+                </div>
+
+            `);
+
+            riskFactors++;
+
+        } else {
+
+            securitySignals.push(`
+
+                <div class="indicator security-safe">
+
+                    ✓ Normal URL length
+
+                </div>
+
+            `);
+
+        }
+
+        // Subdomains
+
+        if (
+
+            featureData.subdomain_count > 2
+
+        ) {
+
+            securitySignals.push(`
+
+                <div class="indicator security-warning">
+
+                    ⚠️ Multiple subdomain levels detected
+
+                </div>
+
+            `);
+
+            riskFactors++;
+
+        } else {
+
+            securitySignals.push(`
+
+                <div class="indicator security-safe">
+
+                    ✓ No excessive subdomains
+
+                </div>
+
+            `);
+
+        }
+
+        // Query parameters
+
+        if (
+
+            featureData.query_param_count > 3
+
+        ) {
+
+            securitySignals.push(`
+
+                <div class="indicator security-warning">
+
+                    ⚠️ Multiple query parameters detected
+
+                </div>
+
+            `);
+
+            riskFactors++;
+
+        }
+
+        // Numeric ratio
+
+        if (
+
+            featureData.percentage_numeric_chars > 0.30
+
+        ) {
+
+            securitySignals.push(`
+
+                <div class="indicator security-warning">
+
+                    ⚠️ High proportion of numeric characters
+
+                </div>
+
+            `);
+
+            riskFactors++;
+
+        }
+
+        // Hyphen
+
+        if (
+
+            featureData.has_hyphen_in_domain === 1
+
+        ) {
+
+            securitySignals.push(`
+
+                <div class="indicator security-warning">
+
+                    ⚠️ Hyphen detected in domain
+
+                </div>
+
+            `);
+
+            riskFactors++;
+
+        } else {
+
+            securitySignals.push(`
+
+                <div class="indicator security-safe">
+
+                    ✓ No hyphen detected in domain
+
+                </div>
+
+            `);
+
+        }
+
+        // ==========================================
+
+        // SECURITY SUMMARY
+
+        // ==========================================
+
+        let securitySummary = "";
+
+        if (
+
+            riskFactors === 0
+
+        ) {
+
+            securitySummary = `
+
+                <div class="security-summary security-safe">
+
+                    🟢 Risk factors detected: 0
+
+                    <br><br>
+
+                    No major URL-level warning
+
+                    indicators were detected.
+
+                </div>
+
+            `;
+
+        } else if (
+
+            riskFactors <= 2
+
+        ) {
+
+            securitySummary = `
+
+                <div class="security-summary security-warning">
+
+                    🟡 Risk factors detected:
+
+                    ${riskFactors}
+
+                    <br><br>
+
+                    Some URL characteristics
+
+                    deserve additional attention.
+
+                </div>
+
+            `;
+
+        } else {
+
+            securitySummary = `
+
+                <div class="security-summary security-danger">
+
+                    🔴 Risk factors detected:
+
+                    ${riskFactors}
+
+                    <br><br>
+
+                    Multiple potentially risky
+
+                    URL characteristics were detected.
+
+                </div>
+
+            `;
+
+        }
+
+        // ==========================================
+
+        // RISK COLOR
+
+        // ==========================================
+
+        let riskClass =
+
+            "medium-risk";
+
+        if (
+
+            riskLevel === "Low Risk"
+
+        ) {
+
+            riskClass =
+
+                "low-risk";
+
+        } else if (
+
+            riskLevel === "High Risk"
+
+        ) {
+
+            riskClass =
+
+                "high-risk";
+
+        }
+
+        // ==========================================
+
+        // WHY THIS SCORE
+
+        // ==========================================
+
+        let explanation = "";
+
+        if (
+
+            prediction === 1
+
+        ) {
+
+            explanation = `
+
+                <div class="explanation-box">
+
+                    <div class="explanation-title">
+
+                        💡 Why this score?
+
+                    </div>
+
+                    <div class="explanation-text">
+
+                        The model classified this URL
+
+                        as <strong>likely legitimate</strong>
+
+                        based on the URL characteristics
+
+                        it analyzed.
+
+                        <br><br>
+
+                        ${
+
+                            featureData.https_flag === 1
+
+                            ? `<span class="positive">
+
+                                ✓ HTTPS is enabled.
+
+                               </span><br>`
+
+                            : `<span class="warning">
+
+                                ⚠️ HTTPS is not enabled.
+
+                               </span><br>`
+
+                        }
+
+                        ${
+
+                            featureData.has_ip_address === 0
+
+                            ? `<span class="positive">
+
+                                ✓ A normal domain name is being used.
+
+                               </span><br>`
+
+                            : `<span class="danger">
+
+                                ⚠️ An IP address is being used instead of a domain.
+
+                               </span><br>`
+
+                        }
+
+                        ${
+
+                            featureData.suspicious_file_extension === 0
+
+                            ? `<span class="positive">
+
+                                ✓ No suspicious file extension was detected.
+
+                               </span><br>`
+
+                            : `<span class="warning">
+
+                                ⚠️ A suspicious file extension was detected.
+
+                               </span><br>`
+
+                        }
+
+                        ${
+
+                            featureData.has_hyphen_in_domain === 0
+
+                            ? `<span class="positive">
+
+                                ✓ No hyphen was detected in the domain.
+
+                               </span>`
+
+                            : `<span class="warning">
+
+                                ⚠️ A hyphen was detected in the domain.
+
+                               </span>`
+
+                        }
+
+                    </div>
+
+                </div>
+
+            `;
+
+        } else {
+
+            explanation = `
+
+                <div class="explanation-box">
+
+                    <div class="explanation-title">
+
+                        💡 Why this score?
+
+                    </div>
+
+                    <div class="explanation-text">
+
+                        The model classified this URL
+
+                        as <strong>potentially suspicious</strong>
+
+                        because one or more URL characteristics
+
+                        resemble patterns found in risky URLs.
+
+                        <br><br>
+
+                        ${
+
+                            featureData.https_flag === 0
+
+                            ? `<span class="danger">
+
+                                ⚠️ HTTPS is not enabled.
+
+                               </span><br>`
+
+                            : `<span class="positive">
+
+                                ✓ HTTPS is enabled.
+
+                               </span><br>`
+
+                        }
+
+                        ${
+
+                            featureData.has_ip_address === 1
+
+                            ? `<span class="danger">
+
+                                ⚠️ An IP address is being used instead of a domain.
+
+                               </span><br>`
+
+                            : `<span class="positive">
+
+                                ✓ A normal domain name is being used.
+
+                               </span><br>`
+
+                        }
+
+                        ${
+
+                            featureData.suspicious_file_extension === 1
+
+                            ? `<span class="danger">
+
+                                ⚠️ A suspicious file extension was detected.
+
+                               </span><br>`
+
+                            : `<span class="positive">
+
+                                ✓ No suspicious file extension was detected.
+
+                               </span><br>`
+
+                        }
+
+                        ${
+
+                            featureData.has_hyphen_in_domain === 1
+
+                            ? `<span class="warning">
+
+                                ⚠️ A hyphen was detected in the domain.
+
+                               </span>`
+
+                            : `<span class="positive">
+
+                                ✓ No hyphen was detected in the domain.
+
+                               </span>`
+
+                        }
+
+                    </div>
+
+                </div>
+
+            `;
+
+        }
+
+        // ==========================================
+
+        // TECHNICAL SIGNALS
+
+        // ==========================================
+
+        const technicalSignals = `
+
+            <div class="section-title">
+
+                🔍 Technical URL Signals
+
+            </div>
+
+            <div class="indicator">
+
+                URL Length:
+
+                <strong>
+
+                    ${featureData.url_length}
+
+                </strong>
+
+            </div>
+
+            <div class="indicator">
+
+                IP Address:
+
+                <strong>
+
+                    ${
+
+                        featureData.has_ip_address === 1
+
+                        ? "⚠️ Detected"
+
+                        : "✓ Not detected"
+
+                    }
+
+                </strong>
+
+            </div>
+
+            <div class="indicator">
+
+                Domain Dots:
+
+                <strong>
+
+                    ${featureData.dot_count}
+
+                </strong>
+
+            </div>
+
+            <div class="indicator">
+
+                HTTPS:
+
+                <strong>
+
+                    ${
+
+                        featureData.https_flag === 1
+
+                        ? "✓ Enabled"
+
+                        : "⚠️ Not enabled"
+
+                    }
+
+                </strong>
+
+            </div>
+
+            <div class="indicator">
+
+                URL Entropy:
+
+                <strong>
+
+                    ${
+
+                        Number(
+
+                            featureData.url_entropy
+
+                        ).toFixed(2)
+
+                    }
+
+                </strong>
+
+            </div>
+
+            <div class="indicator">
+
+                Token Count:
+
+                <strong>
+
+                    ${featureData.token_count}
+
+                </strong>
+
+            </div>
+
+            <div class="indicator">
+
+                Subdomains:
+
+                <strong>
+
+                    ${featureData.subdomain_count}
+
+                </strong>
+
+            </div>
+
+            <div class="indicator">
+
+                Query Parameters:
+
+                <strong>
+
+                    ${featureData.query_param_count}
+
+                </strong>
+
+            </div>
+
+            <div class="indicator">
+
+                TLD Length:
+
+                <strong>
+
+                    ${featureData.tld_length}
+
+                </strong>
+
+            </div>
+
+            <div class="indicator">
+
+                Suspicious File Extension:
+
+                <strong>
+
+                    ${
+
+                        featureData.suspicious_file_extension === 1
+
+                        ? "⚠️ Detected"
+
+                        : "✓ Not detected"
+
+                    }
+
+                </strong>
+
+            </div>
+
+            <div class="indicator">
+
+                Domain Length:
+
+                <strong>
+
+                    ${featureData.domain_name_length}
+
+                </strong>
+
+            </div>
+
+            <div class="indicator">
+
+                Numeric Character Ratio:
+
+                <strong>
+
+                    ${
+
+                        (
+
+                            Number(
+
+                                featureData.percentage_numeric_chars
+
+                            ) * 100
+
+                        ).toFixed(2)
+
+                    }%
+
+                </strong>
+
+            </div>
+
+            <div class="indicator">
+
+                Path Length:
+
+                <strong>
+
+                    ${featureData.path_length}
+
+                </strong>
+
+            </div>
+
+            <div class="indicator">
+
+                Hyphen in Domain:
+
+                <strong>
+
+                    ${
+
+                        featureData.has_hyphen_in_domain === 1
+
+                        ? "⚠️ Detected"
+
+                        : "✓ Not detected"
+
+                    }
+
+                </strong>
+
+            </div>
+
+        `;
+
+        // ==========================================
+
+        // SECURITY SIGNALS HTML
+
+        // ==========================================
+
+        const securityBreakdown = `
+
+            <div class="security-box">
+
+                <div class="security-title">
+
+                    🛡️ Security Signals
+
+                </div>
+
+                ${securitySignals.join("")}
+
+                ${securitySummary}
+
+            </div>
+
+        `;
+
+        // ==========================================
+
+        // SUSPICIOUS RESULT
+
+        // ==========================================
+
+        if (
+
+            prediction === 0
+
+        ) {
+
+            result.innerHTML = `
+
+                <div class="result-card">
+
+                    <div class="result-title suspicious">
+
+                        ⚠️ Potentially Suspicious
+
+                    </div>
+
+                    <div class="score">
+
+                        🛡️ Trust Score:
+
+                        <strong>
+
+                            ${trustScore}/100
+
+                        </strong>
+
+                    </div>
+
+                    <div class="risk ${riskClass}">
+
+                        ${riskLevel}
+
+                    </div>
+
+                    <div class="score">
+
+                        AI Confidence:
+
+                        <strong>
+
+                            ${confidence}%
+
+                        </strong>
+
+                    </div>
+
+                    <div class="section-title">
+
+                        🔍 URL Analysis
+
+                    </div>
+
+                    <div class="url-display">
+
+                        ${cleanUrl}
+
+                    </div>
+
+                    <div class="section-title">
+
+                        URL Indicators
+
+                    </div>
+
+                    ${indicators.map(
+
+                        item => `
+
+                            <div class="indicator">
+
+                                ${item}
+
+                            </div>
+
+                        `
+
+                    ).join("")}
+
+                    ${securityBreakdown}
+
+                    ${explanation}
+
+                    ${technicalSignals}
+
+                    <p class="safe-message">
+
+                        TrustBridge AI detected
+
+                        characteristics associated
+
+                        with potentially risky URLs.
+
+                        Verify the website before
+
+                        sharing personal or financial
+
+                        information.
+
+                    </p>
+
+                </div>
+
+            `;
+
+        } else {
+
+            // ======================================
+
+            // LEGITIMATE RESULT
+
+            // ======================================
+
+            result.innerHTML = `
+
+                <div class="result-card">
+
+                    <div class="result-title legitimate">
+
+                        ✅ Likely Legitimate
+
+                    </div>
+
+                    <div class="score">
+
+                        🛡️ Trust Score:
+
+                        <strong>
+
+                            ${trustScore}/100
+
+                        </strong>
+
+                    </div>
+
+                    <div class="risk ${riskClass}">
+
+                        ${riskLevel}
+
+                    </div>
+
+                    <div class="score">
+
+                        AI Confidence:
+
+                        <strong>
+
+                            ${confidence}%
+
+                        </strong>
+
+                    </div>
+
+                    <div class="section-title">
+
+                        🔍 URL Analysis
+
+                    </div>
+
+                    <div class="url-display">
+
+                        ${cleanUrl}
+
+                    </div>
+
+                    <div class="section-title">
+
+                        URL Indicators
+
+                    </div>
+
+                    ${indicators.map(
+
+                        item => `
+
+                            <div class="indicator">
+
+                                ${item}
+
+                            </div>
+
+                        `
+
+                    ).join("")}
+
+                    ${securityBreakdown}
+
+                    ${explanation}
+
+                    ${technicalSignals}
+
+                    <p class="safe-message">
+
+                        The AI model did not detect
+
+                        strong URL-level signals
+
+                        associated with phishing
+
+                        in this analysis.
+
+                        However, no automated system
+
+                        can guarantee that a website
+
+                        is completely safe.
+
+                    </p>
+
+                </div>
+
+            `;
+
+        }
+
+    }
+
+    catch (error) {
+
+        console.error(error);
+
+        result.innerHTML = `
+
+            <div class="result-card">
+
+                <div class="result-title suspicious">
+
+                    ❌ Analysis Error
+
+                </div>
+
+                <p class="safe-message">
+
+                    ${error.message}
+
+                </p>
+
+            </div>
+
+        `;
+
+    }
+
+    finally {
+
+        button.disabled = false;
+
+    }
+
+}
+
+</script>
+
+</body>
+
+</html>
