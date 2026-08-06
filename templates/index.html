@@ -110,6 +110,23 @@
 
         }
 
+     .history-item {
+
+    background: #f5f5f5;
+
+    color: #222;
+
+    padding: 15px;
+
+    margin-top: 10px;
+
+    border-radius: 10px;
+
+    text-align: left;
+
+    font-size: 14px;
+
+}
         .subtitle {
 
             text-align: center;
@@ -512,16 +529,88 @@
 
         }
 
-        .loading {
+       /* ==================================
 
-            text-align: center;
+   TRUST SCORE BAR
 
-            color: #7dd3fc;
+   ================================== */
 
-            font-size: 18px;
+.progress-container {
 
-        }
+    width: 100%;
 
+    height: 18px;
+
+    background: rgba(255,255,255,0.15);
+
+    border-radius: 30px;
+
+    overflow: hidden;
+
+    margin-top: 12px;
+
+    margin-bottom: 18px;
+
+}
+
+.progress-bar {
+
+    height: 100%;
+
+    width: 0%;
+
+    border-radius: 30px;
+
+    transition: width 1s ease;
+
+}
+
+.progress-low {
+
+    background: #22c55e;
+
+}
+
+.progress-medium {
+
+    background: #facc15;
+
+}
+
+.progress-high {
+
+    background: #ef4444;
+
+}
+.trust-score-box {
+
+    text-align: center;
+
+    margin: 20px auto;
+
+}
+
+.trust-number {
+
+    font-size: 48px;
+
+    font-weight: bold;
+
+}
+
+.trust-number span {
+
+    font-size: 20px;
+
+}
+
+.trust-label {
+
+    font-size: 18px;
+
+    margin-top: 5px;
+
+}
     </style>
 
 </head>
@@ -578,6 +667,11 @@
 
     <div id="result"></div>
 
+    <div id="history">
+
+    <h3>📋 Recent Scans</h3>
+
+</div>
     <div class="footer">
 
         TrustBridge AI analyzes URL-based risk signals
@@ -589,7 +683,7 @@
 </div>
 
 <script>
-
+let scanHistory = [];
 async function checkWebsite() {
 
     const urlInput =
@@ -597,7 +691,6 @@ async function checkWebsite() {
         document.getElementById("urlInput");
 
     const result =
-
         document.getElementById("result");
 
     const button =
@@ -613,8 +706,7 @@ async function checkWebsite() {
     // EMPTY URL
 
     // ==========================================
-
-    if (!url) {
+    if  (!url) {
 
         result.innerHTML = `
 
@@ -640,24 +732,43 @@ async function checkWebsite() {
 
     // ==========================================
 
-    result.innerHTML = `
+   result.innerHTML = `
 
-        <div class="result-card">
+    <div class="result-card">
 
-            <div class="loading">
+        <div class="loading">
 
-                🔍 Analyzing website...
+            🔍 Analyzing website...
 
-            </div>
+            <br><br>
+
+            ✓ Checking URL structure...
+
+            <br>
+
+            ✓ Extracting security signals...
+
+            <br>
+
+            ✓ Running AI model...
+
+            <br>
+
+            ✓ Calculating Trust Score...
 
         </div>
 
-    `;
+    </div>
+
+`;
 
     button.disabled = true;
 
-    try {
+// Start timer
 
+const startTime = performance.now();
+
+try {
         // ==========================================
 
         // PREPARE URL
@@ -665,27 +776,26 @@ async function checkWebsite() {
         // ==========================================
 
         let cleanUrl = url;
+if (
 
-        if (
+    !cleanUrl.startsWith("http://") &&
 
-            !cleanUrl.startsWith("http://") &&
+    !cleanUrl.startsWith("https://")
 
-            !cleanUrl.startsWith("https://")
+) {
 
-        ) {
+    cleanUrl =
 
-            cleanUrl =
+        "https://" + cleanUrl;
 
-                "https://" + cleanUrl;
-
-        }
+}
 
         // ==========================================
 
         // SEND URL TO BACKEND
 
         // ==========================================
-
+await new Promise(resolve => setTimeout(resolve, 2000));
         const response = await fetch(
 
             "/predict",
@@ -715,7 +825,40 @@ async function checkWebsite() {
         const data =
 
             await response.json();
+function updateHistory() {
 
+    const history = document.getElementById("history");
+
+    history.innerHTML = `
+
+        <h3>📋 Recent Scans</h3>
+
+        ${scanHistory.map(item => `
+
+            <div class="history-item">
+
+                ${item.risk} 
+
+                <br>
+
+                ${item.url}
+
+                <br>
+
+                Trust Score: ${item.score}/100
+
+            </div>
+
+        `).join("")}
+
+    `;
+
+}
+            // Stop timer
+
+const endTime = performance.now();
+
+const analysisTime = ((endTime - startTime) / 1000).toFixed(2);
         // ==========================================
 
         // ERROR
@@ -1757,7 +1900,17 @@ async function checkWebsite() {
             prediction === 0
 
         ) {
+scanHistory.unshift({
 
+    url: cleanUrl,
+
+    score: trustScore,
+
+    risk: riskLevel
+
+});
+
+updateHistory();
             result.innerHTML = `
 
                 <div class="result-card">
@@ -1768,17 +1921,47 @@ async function checkWebsite() {
 
                     </div>
 
-                    <div class="score">
+                  <div class="trust-score-box">
 
-                        🛡️ Trust Score:
+    <div class="trust-number">
 
-                        <strong>
+        ${trustScore}
 
-                            ${trustScore}/100
+        <span>/100</span>
 
-                        </strong>
+    </div>
 
-                    </div>
+    <div class="trust-label">
+
+        🛡️ Trust Score
+
+    </div>
+
+</div>
+
+<div class="progress-container">
+
+    <div
+
+        class="progress-bar ${
+
+            trustScore >= 80
+
+                ? "progress-low"
+
+                : trustScore >= 50
+
+                    ? "progress-medium"
+
+                    : "progress-high"
+
+        }"
+
+        style="width:${trustScore}%">
+
+    </div>
+
+</div>
 
                     <div class="risk ${riskClass}">
 
@@ -1797,6 +1980,18 @@ async function checkWebsite() {
                         </strong>
 
                     </div>
+
+                    <div class="score">
+
+    ⏱️ Analysis Time:
+
+    <strong>
+
+        ${analysisTime} seconds
+
+    </strong>
+
+</div>
 
                     <div class="section-title">
 
@@ -1863,6 +2058,17 @@ async function checkWebsite() {
             // LEGITIMATE RESULT
 
             // ======================================
+scanHistory.unshift({
+
+    url: cleanUrl,
+
+    score: trustScore,
+
+    risk: riskLevel
+
+});
+
+updateHistory();
 
             result.innerHTML = `
 
@@ -1876,15 +2082,35 @@ async function checkWebsite() {
 
                     <div class="score">
 
-                        🛡️ Trust Score:
+    🛡️ Trust Score:
 
-                        <strong>
+    <strong>${trustScore}/100</strong>
 
-                            ${trustScore}/100
+</div>
 
-                        </strong>
+<div class="progress-container">
 
-                    </div>
+    <div
+
+        class="progress-bar ${
+
+            trustScore >= 80
+
+                ? "progress-low"
+
+                : trustScore >= 50
+
+                    ? "progress-medium"
+
+                    : "progress-high"
+
+        }"
+
+        style="width:${trustScore}%">
+
+    </div>
+
+</div>
 
                     <div class="risk ${riskClass}">
 
@@ -1904,6 +2130,17 @@ async function checkWebsite() {
 
                     </div>
 
+                    <div class="score">
+
+    ⏱️ Analysis Time:
+
+    <strong>
+
+        ${analysisTime} seconds
+
+    </strong>
+
+</div>
                     <div class="section-title">
 
                         🔍 URL Analysis
@@ -2001,7 +2238,35 @@ async function checkWebsite() {
     }
 
 }
+function updateHistory() {
 
+    const history = document.getElementById("history");
+
+    history.innerHTML = `
+
+        <h3>📋 Recent Scans</h3>
+
+        ${scanHistory.map(item => `
+
+            <div class="history-item">
+
+                ${item.risk}
+
+                <br>
+
+                ${item.url}
+
+                <br>
+
+                Trust Score: ${item.score}/100
+
+            </div>
+
+        `).join("")}
+
+    `;
+
+}
 </script>
 
 </body>

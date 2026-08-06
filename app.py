@@ -324,53 +324,61 @@ def predict():
 
         )
 
-        # ==================================
+   # ==================================
 
         # TRUST SCORE
 
         # ==================================
 
+        risk_count = 0
+
+        if feature_details["has_ip_address"] == 1:
+
+            risk_count += 1
+
+        if feature_details["https_flag"] == 0:
+
+            risk_count += 1
+
+        if feature_details["suspicious_file_extension"] == 1:
+
+            risk_count += 1
+
+        if feature_details["has_hyphen_in_domain"] == 1:
+
+            risk_count += 1
+
+        if feature_details["subdomain_count"] > 2:
+
+            risk_count += 1
+
+        if feature_details["url_length"] > 75:
+
+            risk_count += 1
+
+        # Base trust score from detected URL risks
+
+        trust_score = 100 - (risk_count * 10)
+
+        # Adjust based on AI prediction
+
         if prediction == 1:
 
             # Legitimate prediction
 
-            # Higher confidence = higher trust
-
-            trust_score = round(
-
-                confidence * 100
-
-            )
+            trust_score -= round((1 - confidence) * 10)
 
         else:
 
-            # Suspicious prediction
+            # Phishing prediction
 
-            # Higher suspicious confidence =
+            trust_score = min(trust_score, 40)
 
-            # lower trust
+            trust_score -= round(confidence * 10)
 
-            trust_score = round(
+        # Keep between 0 and 100
 
-                (1 - confidence) * 100
-
-            )
-
-        # Keep score between 0 and 100
-
-        trust_score = max(
-
-            0,
-
-            min(
-
-                100,
-
-                trust_score
-
-            )
-
-        )
+        trust_score = max(0, min(100, trust_score))
 
         # ==================================
 
@@ -378,24 +386,17 @@ def predict():
 
         # ==================================
 
-        if prediction == 0:
-
-            risk_level = "High Risk"
-
-        elif confidence >= 0.90:
+        if trust_score >= 80:
 
             risk_level = "Low Risk"
 
-        elif confidence >= 0.70:
+        elif trust_score >= 50:
 
             risk_level = "Medium Risk"
 
         else:
 
-            risk_level = "Medium Risk"
-
-        print()
-
+            risk_level = "High Risk"
         print("Trust Score:")
 
         print(trust_score)

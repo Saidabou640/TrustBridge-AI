@@ -36,12 +36,6 @@ print("Dataset shape:", df.shape)
 
 # ==============================
 
-# 2. Remove missing values
-
-# ==============================
-
-# ==============================
-
 # 2. Remove completely empty rows
 
 # ==============================
@@ -212,7 +206,11 @@ print("==============================")
 
 print("Class distribution:")
 
-print(y.value_counts().sort_index())
+print(
+
+    y.value_counts().sort_index()
+
+)
 
 print()
 
@@ -248,7 +246,13 @@ if "URL" in df.columns:
 
         for url in examples:
 
-            print(" -", url)
+            print(
+
+                " -",
+
+                url
+
+            )
 
 print()
 
@@ -274,21 +278,65 @@ X_train, X_test, y_train, y_test = train_test_split(
 
 )
 
-print()
+# ==============================
 
-print("Training data:", X_train.shape)
-
-print("Testing data:", X_test.shape)
+# Save unseen test set
 
 # ==============================
 
-# 9. Train model
+if "URL" in df.columns:
+
+    test_urls = df.loc[X_test.index, "URL"]
+
+    test_set = pd.DataFrame({
+
+        "URL": test_urls,
+
+        "ClassLabel": y_test
+
+    })
+
+    test_set.to_csv(
+
+        "trustbridge_test_set.csv",
+
+        index=False
+
+    )
+
+    print("Unseen test set saved as trustbridge_test_set.csv")
+
+print()
+
+print(
+
+    "Training data:",
+
+    X_train.shape
+
+)
+
+print(
+
+    "Testing data:",
+
+    X_test.shape
+
+)
+
+# ==============================
+
+# 10. Train model
 
 # ==============================
 
 print()
 
-print("Training Random Forest model...")
+print(
+
+    "Training Random Forest model..."
+
+)
 
 model = RandomForestClassifier(
 
@@ -310,19 +358,67 @@ model.fit(
 
 )
 
-print("Model training complete.")
+print(
+
+    "Model training complete."
+
+)
 
 # ==============================
 
-# 10. Predictions
+# 11. FEATURE IMPORTANCE
 
 # ==============================
 
-y_pred = model.predict(X_test)
+print()
+
+print("==============================")
+
+print("FEATURE IMPORTANCE")
+
+print("==============================")
+
+importance_df = pd.DataFrame({
+
+    "Feature": FEATURES,
+
+    "Importance": model.feature_importances_
+
+})
+
+importance_df = importance_df.sort_values(
+
+    by="Importance",
+
+    ascending=False
+
+)
+
+print(
+
+    importance_df.to_string(
+
+        index=False
+
+    )
+
+)
 
 # ==============================
 
-# 11. Evaluation
+# 12. Predictions
+
+# ==============================
+
+y_pred = model.predict(
+
+    X_test
+
+)
+
+# ==============================
+
+# 13. Evaluation
 
 # ==============================
 
@@ -436,7 +532,7 @@ print(
 
 # ==============================
 
-# 12. Save model
+# 14. Save model
 
 # ==============================
 
@@ -466,4 +562,8 @@ print(
 
 print()
 
-print("Training finished successfully.")
+print(
+
+    "Training finished successfully."
+
+)

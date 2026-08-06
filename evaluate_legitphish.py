@@ -2,7 +2,19 @@ import pandas as pd
 
 import requests
 
-from sklearn.metrics import accuracy_score, precision_score, recall_score, f1_score, confusion_matrix
+from sklearn.metrics import (
+
+    accuracy_score,
+
+    precision_score,
+
+    recall_score,
+
+    f1_score,
+
+    confusion_matrix
+
+)
 
 # =========================
 
@@ -10,11 +22,9 @@ from sklearn.metrics import accuracy_score, precision_score, recall_score, f1_sc
 
 # =========================
 
-INPUT_FILE = "data2-LegitPhish(1).csv"
+INPUT_FILE = "trustbridge_test_set.csv"
 
 OUTPUT_FILE = "trustbridge_100_evaluation.csv"
-
-# Change this if your Flask endpoint uses another URL
 
 API_URL = "http://127.0.0.1:5000/predict"
 
@@ -42,15 +52,35 @@ print("Columns:")
 
 print(df.columns.tolist())
 
-# Find URL column
+# =========================
+
+# FIND URL COLUMN
+
+# =========================
 
 if "URL" not in df.columns:
 
     raise ValueError("Could not find URL column.")
 
-# Find label column
+# =========================
 
-possible_labels = ["ClassLabel", "label", "Label", "class", "Result"]
+# FIND LABEL COLUMN
+
+# =========================
+
+possible_labels = [
+
+    "ClassLabel",
+
+    "label",
+
+    "Label",
+
+    "class",
+
+    "Result"
+
+]
 
 label_col = None
 
@@ -64,13 +94,21 @@ for col in possible_labels:
 
 if label_col is None:
 
-    raise ValueError("Could not find the true label column.")
+    raise ValueError(
+
+        "Could not find the true label column."
+
+    )
 
 print(f"\nURL column: URL")
 
 print(f"Label column: {label_col}")
 
-# Keep only usable rows
+# =========================
+
+# KEEP USABLE ROWS
+
+# =========================
 
 df["URL"] = df["URL"].astype(str).str.strip()
 
@@ -84,7 +122,11 @@ df = df[
 
 ].copy()
 
-print(f"Usable URLs found: {len(df)}")
+print(
+
+    f"Usable URLs found: {len(df)}"
+
+)
 
 # =========================
 
@@ -94,7 +136,11 @@ print(f"Usable URLs found: {len(df)}")
 
 print("\nLabel distribution:")
 
-print(df[label_col].value_counts())
+print(
+
+    df[label_col].value_counts()
+
+)
 
 # =========================
 
@@ -102,47 +148,17 @@ print(df[label_col].value_counts())
 
 # =========================
 
-# Based on your previous dataset:
+test_df = df.copy().reset_index(drop=True)
 
-# 1 = legitimate
+print("\nTesting all unseen URLs...")
 
-# 0 = phishing
+print(f"TOTAL: {len(test_df)}")
 
-legit = df[df[label_col] == 1].sample(
+print("\nTesting unseen test set")
 
-    n=N_LEGIT,
+print(df["ClassLabel"].value_counts())
 
-    random_state=42
-
-)
-
-phishing = df[df[label_col] == 0].sample(
-
-    n=N_PHISHING,
-
-    random_state=42
-
-)
-
-test_df = pd.concat([legit, phishing])
-
-# Shuffle them
-
-test_df = test_df.sample(
-
-    frac=1,
-
-    random_state=42
-
-).reset_index(drop=True)
-
-print("\nSelected:")
-
-print(f"Legitimate: {len(legit)}")
-
-print(f"Phishing:   {len(phishing)}")
-
-print(f"TOTAL:      {len(test_df)}")
+print(f"TOTAL URLs: {len(test_df)}")
 
 # =========================
 
@@ -152,15 +168,27 @@ print(f"TOTAL:      {len(test_df)}")
 
 results = []
 
-print("\nStarting TrustBridge testing...\n")
+print(
+
+    "\nStarting TrustBridge testing...\n"
+
+)
 
 for i, row in test_df.iterrows():
 
     url = row["URL"]
 
-    true_label = int(row[label_col])
+    true_label = int(
 
-    print(f"[{i+1}/100] Testing: {url}")
+        row[label_col]
+
+    )
+
+    print(
+
+        f"[{i + 1}/100] Testing: {url}"
+
+    )
 
     try:
 
@@ -174,6 +202,12 @@ for i, row in test_df.iterrows():
 
         )
 
+        # =========================
+
+        # HTTP ERROR
+
+        # =========================
+
         if response.status_code != 200:
 
             results.append({
@@ -186,27 +220,45 @@ for i, row in test_df.iterrows():
 
                 "PredictedLabel": None,
 
-                "HTTPStatus": response.status_code,
+                "HTTPStatus":
 
-                "RawResponse": response.text,
+                    response.status_code,
 
-                "Error": f"HTTP {response.status_code}"
+                "RawResponse":
+
+                    response.text,
+
+                "Error":
+
+                    f"HTTP {response.status_code}"
 
             })
 
             continue
 
+        # =========================
+
+        # READ RESPONSE
+
+        # =========================
+
         data = response.json()
 
-        # Print response so we can inspect it
+        print(
 
-        print("   Response:", data)
+            "   Response received"
 
-        # Try common prediction field names
+        )
+
+        # =========================
+
+        # FIND PREDICTION
+
+        # =========================
 
         prediction = None
 
-        for key in [
+        possible_prediction_keys = [
 
             "prediction",
 
@@ -218,7 +270,9 @@ for i, row in test_df.iterrows():
 
             "class"
 
-        ]:
+        ]
+
+        for key in possible_prediction_keys:
 
             if key in data:
 
@@ -226,27 +280,79 @@ for i, row in test_df.iterrows():
 
                 break
 
-        # Convert prediction to 0/1 if possible
+        # =========================
+
+        # CONVERT TO 0 / 1
+
+        # =========================
 
         predicted_label = None
 
         if prediction is not None:
 
-            if isinstance(prediction, (int, float)):
+            # Numeric prediction
 
-                predicted_label = int(prediction)
+            try:
 
-            elif isinstance(prediction, str):
+                predicted_label = int(
 
-                p = prediction.lower()
+                    prediction
 
-                if "phish" in p or "scam" in p or "malicious" in p:
+                )
 
-                    predicted_label = 0
+                if predicted_label not in [0, 1]:
 
-                elif "legit" in p or "safe" in p or "trust" in p:
+                    predicted_label = None
 
-                    predicted_label = 1
+            except (
+
+                TypeError,
+
+                ValueError
+
+            ):
+
+                # Text prediction
+
+                if isinstance(
+
+                    prediction,
+
+                    str
+
+                ):
+
+                    p = prediction.lower()
+
+                    if (
+
+                        "phish" in p
+
+                        or "scam" in p
+
+                        or "malicious" in p
+
+                    ):
+
+                        predicted_label = 0
+
+                    elif (
+
+                        "legit" in p
+
+                        or "safe" in p
+
+                        or "trust" in p
+
+                    ):
+
+                        predicted_label = 1
+
+        # =========================
+
+        # SAVE RESULT
+
+        # =========================
 
         results.append({
 
@@ -256,11 +362,17 @@ for i, row in test_df.iterrows():
 
             "TrueLabel": true_label,
 
-            "PredictedLabel": predicted_label,
+            "PredictedLabel":
 
-            "HTTPStatus": response.status_code,
+                predicted_label,
 
-            "RawResponse": str(data),
+            "HTTPStatus":
+
+                response.status_code,
+
+            "RawResponse":
+
+                str(data),
 
             "Error": ""
 
@@ -268,7 +380,13 @@ for i, row in test_df.iterrows():
 
     except Exception as e:
 
-        print("   ERROR:", e)
+        print(
+
+            "   ERROR:",
+
+            e
+
+        )
 
         results.append({
 
@@ -294,7 +412,11 @@ for i, row in test_df.iterrows():
 
 # =========================
 
-results_df = pd.DataFrame(results)
+results_df = pd.DataFrame(
+
+    results
+
+)
 
 results_df.to_csv(
 
@@ -310,9 +432,17 @@ print(" TEST COMPLETE")
 
 print("==============================")
 
-print(f"\nResults saved to:")
+print(
 
-print(OUTPUT_FILE)
+    "\nResults saved to:"
+
+)
+
+print(
+
+    OUTPUT_FILE
+
+)
 
 # =========================
 
@@ -328,11 +458,25 @@ valid = results_df.dropna(
 
 if len(valid) > 0:
 
-    y_true = valid["TrueLabel"].astype(int)
+    y_true = valid[
 
-    y_pred = valid["PredictedLabel"].astype(int)
+        "TrueLabel"
 
-    accuracy = accuracy_score(y_true, y_pred)
+    ].astype(int)
+
+    y_pred = valid[
+
+        "PredictedLabel"
+
+    ].astype(int)
+
+    accuracy = accuracy_score(
+
+        y_true,
+
+        y_pred
+
+    )
 
     precision = precision_score(
 
@@ -380,26 +524,88 @@ if len(valid) > 0:
 
     print("==============================")
 
-    print(f"Tested successfully: {len(valid)}/100")
+    print(
 
-    print(f"\nAccuracy : {accuracy * 100:.2f}%")
+        f"Tested successfully: "
 
-    print(f"Precision: {precision * 100:.2f}%")
+        f"{len(valid)} URLs"
 
-    print(f"Recall   : {recall * 100:.2f}%")
+    )
 
-    print(f"F1 Score : {f1 * 100:.2f}%")
+    print(
 
-    print("\nConfusion Matrix")
+        f"\nAccuracy : "
 
-    print("                 Predicted")
+        f"{accuracy * 100:.2f}%"
 
-    print("              Legit  Phishing")
+    )
 
-    print(f"Actual Legit    {cm[0][0]:3d}      {cm[0][1]:3d}")
+    print(
 
-    print(f"Actual Phish    {cm[1][0]:3d}      {cm[1][1]:3d}")
+        f"Precision: "
+
+        f"{precision * 100:.2f}%"
+
+    )
+
+    print(
+
+        f"Recall   : "
+
+        f"{recall * 100:.2f}%"
+
+    )
+
+    print(
+
+        f"F1 Score : "
+
+        f"{f1 * 100:.2f}%"
+
+    )
+
+    print(
+
+        "\nConfusion Matrix"
+
+    )
+
+    print(
+
+        "                 Predicted"
+
+    )
+
+    print(
+
+        "              Legit  Phishing"
+
+    )
+
+    print(
+
+        f"Actual Legit    "
+
+        f"{cm[0][0]:3d}      "
+
+        f"{cm[0][1]:3d}"
+
+    )
+
+    print(
+
+        f"Actual Phish    "
+
+        f"{cm[1][0]:3d}      "
+
+        f"{cm[1][1]:3d}"
+
+    )
 
 else:
 
-    print("\nNo valid predictions were received.")
+    print(
+
+        "\nNo valid predictions were received."
+
+    )
