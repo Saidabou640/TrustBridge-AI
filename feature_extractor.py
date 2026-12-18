@@ -4,13 +4,13 @@ import math
 
 import re
 
-# ==========================================
+# ============================================================
 
 # FEATURE ORDER
 
-# MUST MATCH train_model.py
+# MUST MATCH THE TRAINED MODEL EXACTLY
 
-# ==========================================
+# ============================================================
 
 FEATURES = [
 
@@ -40,15 +40,35 @@ FEATURES = [
 
     "path_length",
 
-    "has_hyphen_in_domain"
+    "has_hyphen_in_domain",
+
+    "hostname_length",
+
+    "domain_digit_count",
+
+    "domain_letter_count",
+
+    "domain_special_char_count",
+
+    "domain_hyphen_count",
+
+    "domain_label_count",
+
+    "longest_domain_label",
+
+    "domain_digit_ratio",
+
+    "domain_letter_digit_mixing",
+
+    "suspicious_domain_word"
 
 ]
 
-# ==========================================
+# ============================================================
 
 # URL ENTROPY
 
-# ==========================================
+# ============================================================
 
 def calculate_entropy(text):
 
@@ -60,11 +80,7 @@ def calculate_entropy(text):
 
     for char in text:
 
-        frequency[char] = (
-
-            frequency.get(char, 0) + 1
-
-        )
+        frequency[char] = frequency.get(char, 0) + 1
 
     entropy = 0.0
 
@@ -82,45 +98,35 @@ def calculate_entropy(text):
 
     return entropy
 
-# ==========================================
+# ============================================================
 
 # EXTRACT FEATURES
 
-# ==========================================
+# ============================================================
 
 def extract_features(url):
 
-    # --------------------------------------
+    # ========================================================
 
-    # Clean URL
+    # CLEAN URL
 
-    # --------------------------------------
+    # ========================================================
 
-    url = url.strip()
+    url = str(url).strip()
 
     if not url:
 
-        raise ValueError(
+        raise ValueError("URL cannot be empty.")
 
-            "URL cannot be empty."
-
-        )
-
-    # Add protocol if missing
-
-    if not url.startswith(
-
-        ("http://", "https://")
-
-    ):
+    if not url.startswith(("http://", "https://")):
 
         url = "https://" + url
 
-    # --------------------------------------
+    # ========================================================
 
-    # Parse URL
+    # PARSE URL
 
-    # --------------------------------------
+    # ========================================================
 
     parsed_url = urlparse(url)
 
@@ -136,23 +142,39 @@ def extract_features(url):
 
     hostname = hostname.lower()
 
-    # ======================================
+    # ========================================================
+
+    # BASIC DOMAIN INFORMATION
+
+    # ========================================================
+
+    hostname_parts = [
+
+        part for part in hostname.split(".")
+
+        if part
+
+    ]
+
+    domain_parts = hostname.split(".")
+
+    # ========================================================
 
     # FEATURE 1
 
     # URL LENGTH
 
-    # ======================================
+    # ========================================================
 
     url_length = len(url)
 
-    # ======================================
+    # ========================================================
 
     # FEATURE 2
 
     # IP ADDRESS
 
-    # ======================================
+    # ========================================================
 
     has_ip_address = (
 
@@ -170,23 +192,23 @@ def extract_features(url):
 
     )
 
-    # ======================================
+    # ========================================================
 
     # FEATURE 3
 
     # DOT COUNT
 
-    # ======================================
+    # ========================================================
 
     dot_count = url.count(".")
 
-    # ======================================
+    # ========================================================
 
     # FEATURE 4
 
     # HTTPS
 
-    # ======================================
+    # ========================================================
 
     https_flag = (
 
@@ -198,51 +220,45 @@ def extract_features(url):
 
     )
 
-    # ======================================
+    # ========================================================
 
     # FEATURE 5
 
     # URL ENTROPY
 
-    # ======================================
+    # ========================================================
 
     url_entropy = calculate_entropy(url)
 
-    # ======================================
+    # ========================================================
 
     # FEATURE 6
 
     # TOKEN COUNT
 
-    # ======================================
+    # ========================================================
 
-    tokens = [
+    token_count = (
 
-        token
+        url.count(".")
 
-        for token in re.split(
+        + url.count("/")
 
-            r"[^a-zA-Z0-9]+",
+        + url.count("?")
 
-            url
+        + url.count("=")
 
-        )
+        + 1
 
-        if token
+    )
 
-    ]
-
-    token_count = len(tokens)
-
-    # ======================================
+    # ========================================================
 
     # FEATURE 7
 
     # SUBDOMAIN COUNT
 
-    # ======================================
-
-    hostname_parts = hostname.split(".")
+    # ========================================================
 
     subdomain_count = max(
 
@@ -252,13 +268,13 @@ def extract_features(url):
 
     )
 
-    # ======================================
+    # ========================================================
 
     # FEATURE 8
 
     # QUERY PARAMETER COUNT
 
-    # ======================================
+    # ========================================================
 
     query_parameters = parse_qs(
 
@@ -266,109 +282,108 @@ def extract_features(url):
 
     )
 
-    query_param_count = len(
+    query_parameters = parse_qs(parsed_url.query)
 
-        query_parameters
+    query_param_count = len(query_parameters)
 
-    )
-
-    # ======================================
+    # ========================================================
 
     # FEATURE 9
 
     # TLD LENGTH
 
-    # ======================================
+    # ========================================================
 
-    tld = (
+    if hostname_parts:
 
-        hostname_parts[-1]
+        tld = hostname_parts[-1]
 
-        if hostname_parts
+    else:
 
-        else ""
-
-    )
+        tld = ""
 
     tld_length = len(tld)
 
-    # ======================================
-
+    # ========================================================
     # FEATURE 10
-
     # SUSPICIOUS FILE EXTENSION
-
-    # ======================================
+    # ========================================================
 
     suspicious_extensions = [
-
         ".exe",
-
         ".scr",
-
         ".zip",
-
         ".rar",
-
         ".bat",
-
         ".cmd",
-
         ".msi",
-
         ".apk",
-
         ".dll",
-
         ".js"
-
     ]
 
-    lower_url = url.lower()
+    path_lower = parsed_url.path.lower()
 
     suspicious_file_extension = (
-
         1
-
         if any(
-
-            ext in lower_url
-
+            path_lower.endswith(ext)
             for ext in suspicious_extensions
-
         )
-
         else 0
-
     )
 
-    # ======================================
+    # ========================================================
 
     # FEATURE 11
 
     # DOMAIN NAME LENGTH
 
-    # ======================================
+    # ========================================================
 
-    domain_name_length = len(hostname)
+    if has_ip_address:
 
-    # ======================================
+        if len(domain_parts) >= 2:
+
+            domain_name_length = len(
+
+                domain_parts[-2]
+
+            )
+
+        else:
+
+            domain_name_length = len(hostname)
+
+    else:
+
+        if len(domain_parts) > 2:
+
+            domain_name_length = len(
+
+                domain_parts[-2]
+
+            )
+
+        elif len(domain_parts) == 2:
+
+            domain_name_length = len(
+
+                domain_parts[0]
+
+            )
+
+        else:
+
+            domain_name_length = len(hostname)
+
+    # ========================================================
 
     # FEATURE 12
 
     # NUMERIC CHARACTER PERCENTAGE
 
-    # ======================================
-
-    alphanumeric_characters = re.sub(
-
-        r"[^a-zA-Z0-9]",
-
-        "",
-
-        url
-
-    )
+    # ========================================================
 
     numeric_characters = len(
 
@@ -382,27 +397,27 @@ def extract_features(url):
 
     )
 
-    if len(alphanumeric_characters) > 0:
+    if len(url) > 0:
 
         percentage_numeric_chars = (
 
             numeric_characters /
 
-            len(alphanumeric_characters)
+            len(url)
 
-        )
+        ) * 100
 
     else:
 
         percentage_numeric_chars = 0.0
 
-    # ======================================
+    # ========================================================
 
     # FEATURE 13
 
     # PATH LENGTH
 
-    # ======================================
+    # ========================================================
 
     path_length = len(
 
@@ -410,13 +425,13 @@ def extract_features(url):
 
     )
 
-    # ======================================
+    # ========================================================
 
     # FEATURE 14
 
     # HYPHEN IN DOMAIN
 
-    # ======================================
+    # ========================================================
 
     has_hyphen_in_domain = (
 
@@ -428,17 +443,235 @@ def extract_features(url):
 
     )
 
-    # ======================================
+    # ========================================================
 
-    # RETURN NUMERIC LIST
+    # FEATURE 15
 
-    #
+    # HOSTNAME LENGTH
 
-    # IMPORTANT:
+    # ========================================================
 
-    # This MUST be a list, NOT a dictionary.
+    hostname_length = len(hostname)
 
-    # ======================================
+    # ========================================================
+
+    # FEATURE 16
+
+    # DOMAIN DIGIT COUNT
+
+    # ========================================================
+
+    domain_digit_count = len(
+
+        re.findall(
+
+            r"[0-9]",
+
+            hostname
+
+        )
+
+    )
+
+    # ========================================================
+
+    # FEATURE 17
+
+    # DOMAIN LETTER COUNT
+
+    # ========================================================
+
+    domain_letter_count = len(
+
+        re.findall(
+
+            r"[a-zA-Z]",
+
+            hostname
+
+        )
+
+    )
+
+    # ========================================================
+
+    # FEATURE 18
+
+    # DOMAIN SPECIAL CHARACTER COUNT
+
+    # ========================================================
+
+    domain_special_char_count = len(
+
+        re.findall(
+
+            r"[^a-zA-Z0-9]",
+
+            hostname
+
+        )
+
+    )
+
+    # ========================================================
+
+    # FEATURE 19
+
+    # DOMAIN HYPHEN COUNT
+
+    # ========================================================
+
+    domain_hyphen_count = hostname.count("-")
+
+    # ========================================================
+
+    # FEATURE 20
+
+    # DOMAIN LABEL COUNT
+
+    # ========================================================
+
+    domain_label_count = len(
+
+        hostname_parts
+
+    )
+
+    # ========================================================
+
+    # FEATURE 21
+
+    # LONGEST DOMAIN LABEL
+
+    # ========================================================
+
+    if hostname_parts:
+
+        longest_domain_label = max(
+
+            len(part)
+
+            for part in hostname_parts
+
+        )
+
+    else:
+
+        longest_domain_label = 0
+
+    # ========================================================
+
+    # FEATURE 22
+
+    # DOMAIN DIGIT RATIO
+
+    # ========================================================
+
+    if hostname_length > 0:
+
+        domain_digit_ratio = (
+
+            domain_digit_count /
+
+            hostname_length
+
+        )
+
+    else:
+
+        domain_digit_ratio = 0.0
+
+    # ========================================================
+
+    # FEATURE 23
+
+    # DOMAIN LETTER-DIGIT MIXING
+
+    # ========================================================
+
+    domain_letter_digit_mixing = (
+
+        1
+
+        if (
+
+            domain_digit_count > 0
+
+            and domain_letter_count > 0
+
+        )
+
+        else 0
+
+    )
+
+    # ========================================================
+
+    # FEATURE 24
+
+    # SUSPICIOUS DOMAIN WORD
+
+    # ========================================================
+
+    suspicious_domain_words = [
+
+        "secure",
+
+        "login",
+
+        "verify",
+
+        "verification",
+
+        "account",
+
+        "update",
+
+        "signin",
+
+        "confirm",
+
+        "password",
+
+        "wallet",
+
+        "banking",
+
+        "payment",
+
+        "support",
+
+        "security",
+
+        "authenticate",
+
+        "authorization"
+
+    ]
+
+    suspicious_domain_word = (
+
+        1
+
+        if any(
+
+            word in hostname
+
+            for word in suspicious_domain_words
+
+        )
+
+        else 0
+
+    )
+
+    # ========================================================
+
+    # RETURN ALL 24 FEATURES
+
+    # EXACT MODEL ORDER
+
+    # ========================================================
 
     features = [
 
@@ -468,8 +701,46 @@ def extract_features(url):
 
         path_length,
 
-        has_hyphen_in_domain
+        has_hyphen_in_domain,
+
+        hostname_length,
+
+        domain_digit_count,
+
+        domain_letter_count,
+
+        domain_special_char_count,
+
+        domain_hyphen_count,
+
+        domain_label_count,
+
+        longest_domain_label,
+
+        domain_digit_ratio,
+
+        domain_letter_digit_mixing,
+
+        suspicious_domain_word
 
     ]
 
     return features
+
+# ============================================================
+
+# DEBUG INFORMATION
+
+# ============================================================
+
+print("==========================================")
+
+print("LOADED FEATURE EXTRACTOR")
+
+print("FILE:", __file__)
+
+print("FEATURE COUNT:", len(FEATURES))
+
+print("FEATURES:", FEATURES)
+
+print("==========================================")

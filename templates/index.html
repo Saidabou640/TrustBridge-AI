@@ -1,2274 +1,2585 @@
+
 <!DOCTYPE html>
-
 <html lang="en">
-
 <head>
-
-    <meta charset="UTF-8">
-
-    <meta
-
-        name="viewport"
-
-        content="width=device-width, initial-scale=1.0"
-
-    >
-
-    <title>TrustBridge AI</title>
-
-    <style>
-
-        * {
-
-            box-sizing: border-box;
-
-            margin: 0;
-
-            padding: 0;
-
-        }
-
-        body {
-
-            min-height: 100vh;
-
-            display: flex;
-
-            justify-content: center;
-
-            align-items: center;
-
-            font-family:
-
-                Arial,
-
-                Helvetica,
-
-                sans-serif;
-
-            background:
-
-                linear-gradient(
-
-                    135deg,
-
-                    #06142d,
-
-                    #0b315b,
-
-                    #06142d
-
-                );
-
-            color: white;
-
-            padding: 20px;
-
-        }
-
-        .container {
-
-            width: 100%;
-
-            max-width: 760px;
-
-            padding: 45px;
-
-            border-radius: 25px;
-
-            background:
-
-                rgba(255, 255, 255, 0.10);
-
-            border:
-
-                1px solid
-
-                rgba(255, 255, 255, 0.15);
-
-            box-shadow:
-
-                0 25px 60px
-
-                rgba(0, 0, 0, 0.45);
-
-            backdrop-filter: blur(15px);
-
-        }
-
-        .logo {
-
-            text-align: center;
-
-            font-size: 44px;
-
-            font-weight: bold;
-
-            color: #00bfff;
-
-            margin-bottom: 10px;
-
-        }
-
-     .history-item {
-
-    background: #f5f5f5;
-
-    color: #222;
-
-    padding: 15px;
-
-    margin-top: 10px;
-
-    border-radius: 10px;
-
-    text-align: left;
-
-    font-size: 14px;
-
-}
-        .subtitle {
-
-            text-align: center;
-
-            color: #d7e5f5;
-
-            font-size: 18px;
-
-            margin-bottom: 35px;
-
-        }
-
-        .input-label {
-
-            display: block;
-
-            margin-bottom: 8px;
-
-            font-size: 15px;
-
-            color: #dbeafe;
-
-        }
-
-        input {
-
-            width: 100%;
-
-            padding: 17px;
-
-            border-radius: 12px;
-
-            border:
-
-                2px solid
-
-                #dbeafe;
-
-            font-size: 16px;
-
-            outline: none;
-
-            margin-bottom: 15px;
-
-        }
-
-        input:focus {
-
-            border-color: #00bfff;
-
-        }
-
-        button {
-
-            width: 100%;
-
-            padding: 17px;
-
-            border: none;
-
-            border-radius: 12px;
-
-            background:
-
-                linear-gradient(
-
-                    90deg,
-
-                    #008cff,
-
-                    #0066ff
-
-                );
-
-            color: white;
-
-            font-size: 18px;
-
-            font-weight: bold;
-
-            cursor: pointer;
-
-            transition: 0.2s;
-
-        }
-
-        button:hover {
-
-            transform: translateY(-1px);
-
-            opacity: 0.92;
-
-        }
-
-        button:disabled {
-
-            opacity: 0.6;
-
-            cursor: not-allowed;
-
-            transform: none;
-
-        }
-
-        #result {
-
-            margin-top: 30px;
-
-        }
-
-        .result-card {
-
-            padding: 25px;
-
-            border-radius: 18px;
-
-            background:
-
-                rgba(255, 255, 255, 0.08);
-
-            border:
-
-                1px solid
-
-                rgba(255, 255, 255, 0.15);
-
-        }
-
-        .result-title {
-
-            font-size: 25px;
-
-            font-weight: bold;
-
-            margin-bottom: 15px;
-
-        }
-
-        .suspicious {
-
-            color: #ff6b6b;
-
-        }
-
-        .legitimate {
-
-            color: #4ade80;
-
-        }
-
-        .score {
-
-            font-size: 20px;
-
-            margin-bottom: 12px;
-
-        }
-
-        .risk {
-
-            font-size: 18px;
-
-            font-weight: bold;
-
-            margin-bottom: 20px;
-
-        }
-
-        .low-risk {
-
-            color: #4ade80;
-
-        }
-
-        .medium-risk {
-
-            color: #facc15;
-
-        }
-
-        .high-risk {
-
-            color: #ff6b6b;
-
-        }
-
-        .url-display {
-
-            padding: 12px;
-
-            margin-bottom: 20px;
-
-            border-radius: 10px;
-
-            background:
-
-                rgba(0, 0, 0, 0.20);
-
-            color: #bae6fd;
-
-            word-break: break-all;
-
-            font-size: 14px;
-
-        }
-
-        .section-title {
-
-            font-size: 17px;
-
-            font-weight: bold;
-
-            margin-top: 20px;
-
-            margin-bottom: 10px;
-
-            color: #dbeafe;
-
-        }
-
-        .indicator {
-
-            padding: 10px 12px;
-
-            margin-bottom: 8px;
-
-            border-radius: 9px;
-
-            background:
-
-                rgba(255, 255, 255, 0.07);
-
-            color: #e2e8f0;
-
-            font-size: 14px;
-
-        }
-
-        /* ==================================
-
-           WHY THIS SCORE
-
-           ================================== */
-
-        .explanation-box {
-
-            margin-top: 20px;
-
-            padding: 18px;
-
-            border-radius: 14px;
-
-            background:
-
-                rgba(0, 191, 255, 0.08);
-
-            border:
-
-                1px solid
-
-                rgba(125, 211, 252, 0.20);
-
-        }
-
-        .explanation-title {
-
-            font-size: 17px;
-
-            font-weight: bold;
-
-            color: #7dd3fc;
-
-            margin-bottom: 12px;
-
-        }
-
-        .explanation-text {
-
-            color: #dbeafe;
-
-            font-size: 14px;
-
-            line-height: 1.6;
-
-        }
-
-        .positive {
-
-            color: #4ade80;
-
-        }
-
-        .warning {
-
-            color: #facc15;
-
-        }
-
-        .danger {
-
-            color: #ff6b6b;
-
-        }
-
-        /* ==================================
-
-           SECURITY SIGNALS
-
-           ================================== */
-
-        .security-box {
-
-            margin-top: 20px;
-
-            padding: 18px;
-
-            border-radius: 14px;
-
-            background:
-
-                rgba(255, 255, 255, 0.05);
-
-            border:
-
-                1px solid
-
-                rgba(255, 255, 255, 0.12);
-
-        }
-
-        .security-title {
-
-            font-size: 17px;
-
-            font-weight: bold;
-
-            margin-bottom: 15px;
-
-            color: #dbeafe;
-
-        }
-
-        .security-summary {
-
-            padding: 12px;
-
-            margin-top: 15px;
-
-            border-radius: 10px;
-
-            background:
-
-                rgba(0, 0, 0, 0.20);
-
-            font-size: 14px;
-
-            color: #cbd5e1;
-
-        }
-
-        .security-safe {
-
-            color: #4ade80;
-
-        }
-
-        .security-warning {
-
-            color: #facc15;
-
-        }
-
-        .security-danger {
-
-            color: #ff6b6b;
-
-        }
-
-        .safe-message {
-
-            color: #cbd5e1;
-
-            line-height: 1.6;
-
-            font-size: 15px;
-
-            margin-top: 20px;
-
-        }
-
-        .footer {
-
-            margin-top: 25px;
-
-            text-align: center;
-
-            color: #94a3b8;
-
-            font-size: 12px;
-
-        }
-
-       /* ==================================
-
-   TRUST SCORE BAR
-
-   ================================== */
-
-.progress-container {
-
-    width: 100%;
-
-    height: 18px;
-
-    background: rgba(255,255,255,0.15);
-
-    border-radius: 30px;
-
-    overflow: hidden;
-
-    margin-top: 12px;
-
-    margin-bottom: 18px;
-
-}
-
-.progress-bar {
-
-    height: 100%;
-
-    width: 0%;
-
-    border-radius: 30px;
-
-    transition: width 1s ease;
-
-}
-
-.progress-low {
-
-    background: #22c55e;
-
-}
-
-.progress-medium {
-
-    background: #facc15;
-
-}
-
-.progress-high {
-
-    background: #ef4444;
-
-}
-.trust-score-box {
-
-    text-align: center;
-
-    margin: 20px auto;
-
-}
-
-.trust-number {
-
-    font-size: 48px;
-
-    font-weight: bold;
-
-}
-
-.trust-number span {
-
-    font-size: 20px;
-
-}
-
-.trust-label {
-
-    font-size: 18px;
-
-    margin-top: 5px;
-
-}
-    </style>
-
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#101c2e">
+  <meta name="description" content="TrustBridge AI helps online shoppers examine website authenticity and understand potential shopping risks.">
+  <title>TrustBridge AI | Shop Anywhere. Know Who to Trust.</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg:#101c2e; --surface:#192a40; --surface-alt:#142239;
+      --ink:#edf4fc; --muted:#a7b8cc; --blue:#3987f5;
+      --blue-dark:#246bd0; --line:#30455f; --navy:#0b1525;
+      --green:#39c99a; --orange:#ffbd80; --red:#ff8799;
+    }
+    * { margin:0; padding:0; box-sizing:border-box; }
+    html { scroll-behavior:smooth; scroll-padding-top:90px; }
+    body { font-family:"DM Sans",sans-serif; color:var(--ink); background:var(--bg); overflow-x:hidden; }
+    a { color:inherit; text-decoration:none; }
+    button,input { font:inherit; }
+    button { cursor:pointer; }
+
+    .nav {
+      height:78px; padding:0 7%; display:flex; align-items:center;
+      justify-content:space-between; background:rgba(8,20,38,.30);
+      border-bottom:1px solid rgba(255,255,255,.12);
+      position:absolute; top:0; left:0; width:100%; z-index:20;
+      backdrop-filter:blur(12px);
+    }
+    .brand {
+      display:flex; align-items:center; gap:12px; color:#f1f6fc;
+      font:700 22px "Space Grotesk",sans-serif; letter-spacing:-.8px; white-space:nowrap;
+    }
+    .brand-icon {
+      width:40px; height:40px; border-radius:12px;
+      background:rgba(38,61,90,.85); color:white;
+      display:grid; place-items:center; font-size:22px;
+      box-shadow:0 5px 14px rgba(0,0,0,.2);
+    }
+    .brand em { color:#70aaff; font-style:normal; }
+    .nav-links { display:flex; align-items:center; gap:30px; color:#e0eaf7; font-size:13px; font-weight:600; }
+    .nav-links a { transition:color .2s; }
+    .nav-links a:hover { color:#70aaff; }
+    .nav-links .nav-cta {
+      padding:13px 20px; border-radius:8px; background:var(--blue);
+      color:white; transition:background .2s,transform .2s;
+    }
+    .nav-links .nav-cta:hover { background:var(--blue-dark); color:white; transform:translateY(-1px); }
+
+    .hero {
+      position:relative; isolation:isolate; width:100%;
+      min-height:100vh; min-height:100svh; padding:125px 8% 65px;
+      display:flex; flex-direction:column; justify-content:center;
+      align-items:flex-start; overflow:hidden; background:#101c2e;
+    }
+    .hero-visual { position:absolute; inset:0; z-index:-2; width:100%; height:100%; overflow:hidden; background:#101c2e; }
+    .hero-visual img { display:block; width:100%; height:100%; object-fit:cover; object-position:center center; }
+    .hero-visual::after {
+      content:""; position:absolute; inset:0;
+      background:linear-gradient(90deg,rgba(7,19,37,.91) 0%,rgba(7,19,37,.78) 32%,rgba(7,19,37,.42) 60%,rgba(7,19,37,.12) 100%),linear-gradient(0deg,rgba(7,19,37,.55) 0%,transparent 48%,rgba(7,19,37,.18) 100%);
+      pointer-events:none;
+    }
+    .image-fallback {
+      display:none; position:absolute; inset:0; align-items:center;
+      justify-content:center; flex-direction:column; gap:12px;
+      padding:25px; color:#e4edf8; text-align:center;
+      background:linear-gradient(135deg,#192f4b,#101c2e);
+    }
+    .image-fallback strong { font:600 24px "Space Grotesk",sans-serif; }
+    .hero-top { position:relative; z-index:2; width:100%; max-width:700px; }
+    .eyebrow {
+      display:inline-flex; align-items:center; gap:10px; padding:9px 16px;
+      background:rgba(25,47,75,.75); border:1px solid rgba(80,137,203,.55);
+      border-radius:30px; color:#a4caff; font-size:11px; font-weight:700;
+      letter-spacing:1.1px; text-transform:uppercase; backdrop-filter:blur(8px);
+    }
+    .eyebrow-dot { width:8px; height:8px; border-radius:50%; background:var(--blue); box-shadow:0 0 0 4px rgba(57,135,245,.18); }
+    .hero h1 {
+      font:700 clamp(42px,5.3vw,72px)/1.08 "Space Grotesk",sans-serif;
+      letter-spacing:-3.4px; margin:25px 0 20px; color:white;
+      text-shadow:0 3px 25px rgba(0,0,0,.25);
+    }
+    .hero h1 span { color:#78b4ff; }
+    .hero-subtitle { max-width:610px; color:#e0eaf7; font-size:16px; line-height:1.85; text-shadow:0 2px 12px rgba(0,0,0,.35); }
+    .hero-actions { display:flex; align-items:center; gap:13px; flex-wrap:wrap; margin-top:30px; }
+    .primary-btn,.secondary-btn {
+      display:inline-flex; justify-content:center; align-items:center; gap:11px;
+      padding:15px 22px; border-radius:8px; font-size:13px; font-weight:700; transition:.2s;
+    }
+    .primary-btn { background:var(--blue); color:white; box-shadow:0 8px 20px rgba(23,104,219,.3); }
+    .primary-btn:hover { background:var(--blue-dark); transform:translateY(-2px); }
+    .secondary-btn { background:rgba(16,28,46,.55); color:white; border:1px solid rgba(255,255,255,.35); backdrop-filter:blur(8px); }
+    .secondary-btn:hover { background:rgba(34,59,89,.85); color:white; }
+    .trust-strip { position:relative; z-index:2; display:flex; align-items:center; gap:0; width:100%; max-width:850px; margin:55px 0 0; }
+    .trust-item { display:flex; align-items:center; gap:11px; padding:0 25px; color:#e0eaf7; font-size:12px; font-weight:600; text-shadow:0 2px 8px rgba(0,0,0,.4); }
+    .trust-item:first-child { padding-left:0; }
+    .trust-item + .trust-item { border-left:1px solid rgba(255,255,255,.35); }
+    .trust-icon { width:31px; height:31px; flex:0 0 31px; border-radius:50%; background:rgba(57,135,245,.25); border:1px solid rgba(128,180,255,.25); color:#9dc8ff; display:grid; place-items:center; font-size:15px; }
+
+    .section { padding:100px 7%; background:var(--bg); }
+    .section-head { max-width:720px; margin:0 auto 44px; text-align:center; }
+    .section-kicker { margin-bottom:15px; color:#70aaff; font-size:10px; font-weight:700; letter-spacing:2px; }
+    .section-title { margin-bottom:15px; color:#f1f6fc; font:700 clamp(32px,4vw,48px)/1.15 "Space Grotesk",sans-serif; letter-spacing:-2px; }
+    .section-desc { color:#a7b8cc; font-size:14px; line-height:1.85; }
+    .scanner-section {
+      position:relative; overflow:hidden;
+      background:radial-gradient(ellipse at 85% 20%,rgba(39,111,190,.13),transparent 35%),#142239;
+      border-top:1px solid #263b55; border-bottom:1px solid #263b55;
+    }
+    .terminal-heading { max-width:760px; margin:0 auto 48px; text-align:center; }
+    .terminal-shell { max-width:1120px; margin:auto; overflow:hidden; border:1px solid #35516f; border-radius:15px; background:#0c192b; box-shadow:0 25px 70px rgba(0,0,0,.28); }
+    /* Real circular magnifier lens (rather than a magnifier-shaped pointer). */
+    .terminal-shell input, .terminal-shell textarea { cursor:text; }
+    .terminal-shell button, .terminal-shell a, .auth-gate button, .auth-gate a { cursor:pointer; }
+    #tb-magnifier-lens {
+      position:fixed; left:0; top:0; width:190px; height:190px;
+      border:3px solid rgba(226,240,255,.98); border-radius:50%;
+      box-shadow:0 8px 28px rgba(0,0,0,.42), 0 0 0 3px rgba(57,135,245,.9), inset 0 0 0 1px rgba(16,28,46,.2);
+      overflow:hidden; pointer-events:none; z-index:99999; display:none; background:#101c2e;
+    }
+    #tb-magnifier-lens::after { content:""; position:absolute; inset:0; border-radius:50%; box-shadow:inset 0 0 14px rgba(255,255,255,.22); pointer-events:none; }
+    #tb-magnifier-content { position:absolute; left:0; top:0; transform-origin:0 0; }
+    @media (pointer:coarse) { #tb-magnifier-lens { display:none !important; } }
+    .terminal-topbar { min-height:65px; padding:0 25px; display:flex; justify-content:space-between; align-items:center; gap:15px; flex-wrap:wrap; background:#192a40; border-bottom:1px solid #30455f; }
+    .terminal-brand { display:flex; align-items:center; gap:12px; color:#edf4fc; font:600 13px "Space Grotesk",sans-serif; letter-spacing:.8px; }
+    .terminal-symbol { width:32px; height:32px; display:grid; place-items:center; border:1px solid #396da7; border-radius:8px; background:#203c5c; color:#83baff; font-size:17px; }
+    .terminal-status { display:flex; align-items:center; gap:9px; color:#50d7aa; font-size:10px; font-weight:700; letter-spacing:1.2px; }
+    .status-dot { width:8px; height:8px; border-radius:50%; background:#39c99a; box-shadow:0 0 12px rgba(57,201,154,.7); }
+    .terminal-body { padding:30px; }
+    .terminal-grid { display:grid; grid-template-columns:minmax(0,1.5fr) minmax(240px,.8fr); gap:20px; }
+    .terminal-input-panel,.terminal-visual-panel { min-width:0; padding:25px; border:1px solid #30455f; border-radius:11px; background:#142239; }
+    .terminal-label { margin-bottom:12px; color:#78b4ff; font-size:10px; font-weight:700; letter-spacing:1.7px; text-transform:uppercase; }
+    .terminal-input-title { margin-bottom:10px; color:#edf4fc; font:600 22px "Space Grotesk",sans-serif; }
+    .terminal-input-description { margin-bottom:25px; color:#91a6bf; font-size:12px; line-height:1.7; }
+    .input-label { display:block; margin-bottom:10px; color:#dce8f5; font-size:12px; font-weight:700; }
+    .input-row { display:flex; gap:10px; }
+    #urlInput { flex:1; min-width:0; padding:16px; border:1px solid #3b5674; border-radius:7px; outline:none; color:#f1f6fc; background:#0c192b; font-size:13px; transition:border-color .2s,box-shadow .2s; }
+    #urlInput:focus { border-color:#3987f5; box-shadow:0 0 0 3px rgba(57,135,245,.15); }
+    #urlInput::placeholder { color:#71869f; }
+    #checkButton { min-width:145px; padding:0 18px; border:0; border-radius:7px; background:#3987f5; color:white; font-size:11px; font-weight:700; transition:background .2s,transform .2s; }
+    #checkButton:hover { background:#246bd0; transform:translateY(-1px); }
+    #checkButton:disabled { opacity:.6; cursor:wait; transform:none; }
+    .hint { margin-top:12px; color:#91a6bf; font-size:10px; line-height:1.7; }
+    .terminal-divider { height:1px; margin:25px 0; background:#30455f; }
+    .pipeline-title { margin-bottom:17px; color:#edf4fc; font:600 13px "Space Grotesk",sans-serif; }
+    .pipeline-list { display:grid; gap:17px; }
+    .pipeline-step { display:flex; align-items:center; gap:12px; }
+    .pipeline-number { width:31px; height:31px; flex:0 0 31px; display:grid; place-items:center; border:1px solid #365c86; border-radius:8px; background:#1b3553; color:#80b8ff; font:600 11px "Space Grotesk",sans-serif; }
+    .pipeline-copy strong { display:block; margin-bottom:4px; color:#dce8f5; font-size:11px; }
+    .pipeline-copy span { color:#8299b2; font-size:10px; }
+    .terminal-orbit { position:relative; width:112px; height:112px; margin:5px auto 22px; display:grid; place-items:center; border:1px solid rgba(75,145,225,.35); border-radius:50%; background:radial-gradient(circle,rgba(57,135,245,.2),transparent 68%); }
+    .terminal-orbit::before,.terminal-orbit::after { content:""; position:absolute; border:1px solid rgba(75,145,225,.25); border-radius:50%; }
+    .terminal-orbit::before { inset:12px; }
+    .terminal-orbit::after { inset:25px; }
+    .orbit-core { z-index:1; color:#83baff; font-size:36px; text-shadow:0 0 22px rgba(57,135,245,.7); }
+    .terminal-visual-caption { margin-bottom:18px; color:#edf4fc; text-align:center; font:600 13px "Space Grotesk",sans-serif; }
+    .terminal-visual-subtitle { color:#91a6bf; text-align:center; font-size:10px; line-height:1.7; }
+    .terminal-info { margin-top:20px; padding:12px; border:1px solid #30455f; border-radius:7px; background:#0c192b; color:#9fb3ca; font-size:10px; line-height:1.9; }
+    .terminal-info strong { color:#78b4ff; }
+    .terminal-output { margin-top:22px; }
+    .terminal-output:empty { display:none; }
+    .terminal-output-label { margin-bottom:12px; color:#78b4ff; font-size:10px; font-weight:700; letter-spacing:1.5px; }
+    #result { margin-top:0; }
+    .result-card { padding:22px; border:1px solid #35516f; border-radius:9px; background:#142239; }
+    .result-head { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-bottom:20px; }
+    .result-head h3 { color:#f1f6fc; font:600 19px "Space Grotesk",sans-serif; }
+    .risk-pill { padding:7px 11px; border-radius:5px; background:#203d61; color:#91c0ff; font-size:10px; font-weight:700; }
+    .risk-pill.low { background:#153d37; color:#70e0b9; }
+    .risk-pill.medium { background:#4a3925; color:#ffd08c; }
+    .risk-pill.high { background:#4b2632; color:#ff9eae; }
+    .risk-pill.review { background:#4a3925; color:#ffd08c; }
+    .report-intro { margin-bottom:18px; padding:16px; border:1px solid #30455f; border-radius:8px; background:#0c192b; color:#c7d7e8; font-size:12px; line-height:1.8; overflow-wrap:anywhere; }
+    .report-intro strong { color:#edf4fc; }
+    .metrics { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; }
+    .metric { min-width:0; padding:15px; border:1px solid #344b67; border-radius:7px; background:#192a40; }
+    .metric-value { display:block; margin-bottom:5px; color:#70aaff; font:600 25px "Space Grotesk",sans-serif; overflow-wrap:anywhere; }
+    .metric-label { color:#a7b8cc; font-size:10px; line-height:1.5; }
+    .metric-note { display:block; margin-top:7px; color:#8299b2; font-size:9px; line-height:1.5; }
+    .report-section { margin-top:22px; padding-top:18px; border-top:1px solid #30455f; }
+    .report-section h4 { margin-bottom:12px; color:#edf4fc; font:600 14px "Space Grotesk",sans-serif; }
+    .report-positive,.report-warning,.report-neutral { font-size:12px; line-height:1.8; }
+    .report-positive { color:#70e0b9; }
+    .report-warning { color:#ffbd80; }
+    .report-neutral { color:#a7b8cc; }
+    .report-detail { margin-top:7px; color:#91a6bf; font-size:11px; line-height:1.8; overflow-wrap:anywhere; }
+    .shopping-check-list { display:grid; gap:9px; }
+    .shopping-check { display:flex; align-items:flex-start; gap:10px; padding:12px; border:1px solid #30455f; border-radius:7px; background:#192a40; }
+    .shopping-check-icon { flex:0 0 22px; width:22px; height:22px; display:grid; place-items:center; border-radius:50%; background:#263c57; color:#a7caff; font-size:11px; font-weight:700; }
+    .shopping-check strong { display:block; margin-bottom:3px; color:#dce8f5; font-size:11px; }
+    .shopping-check span { display:block; color:#91a6bf; font-size:10px; line-height:1.6; }
+    .recommendation { margin-top:20px; padding:16px; border:1px solid #35516f; border-radius:8px; background:#192f4b; }
+    .recommendation h4 { margin-bottom:7px; color:#edf4fc; font:600 13px "Space Grotesk",sans-serif; }
+    .recommendation p { color:#c1d1e2; font-size:11px; line-height:1.8; }
+    .technical-details { margin-top:20px; padding:14px; border:1px solid #30455f; border-radius:8px; background:#0c192b; }
+    .technical-details summary { color:#80b8ff; cursor:pointer; font-size:11px; font-weight:700; }
+    .technical-details .feature-title { margin:15px 0 10px; color:#d3e0ee; font-size:11px; font-weight:700; }
+    .feature-list { display:grid; grid-template-columns:repeat(2,1fr); gap:8px; }
+    .feature-item { padding:10px; border-left:2px solid #3987f5; background:#192a40; color:#b7c7da; font-size:10px; overflow-wrap:anywhere; }
+    .disclaimer { margin-top:17px; color:#91a6bf; font-size:10px; line-height:1.8; }
+    .error { padding:14px; border:1px solid #71364a; border-radius:7px; color:#ffb6c4; background:#351e2a; font-size:12px; line-height:1.6; }
+    .loading { display:flex; align-items:center; gap:12px; padding:17px; border:1px solid #35516f; border-radius:8px; background:#142239; color:#70aaff; font-size:11px; }
+    .spinner { width:18px; height:18px; border:2px solid #30455f; border-top-color:#3987f5; border-radius:50%; animation:spin .8s linear infinite; }
+    @keyframes spin { to { transform:rotate(360deg); } }
+    .terminal-history { margin-top:28px; padding-top:23px; border-top:1px solid #30455f; }
+    .terminal-history h3 { margin-bottom:14px; color:#edf4fc; font:600 14px "Space Grotesk",sans-serif; }
+    #historyList { display:grid; gap:8px; }
+    .history-row { display:flex; justify-content:space-between; align-items:center; gap:12px; padding:12px 14px; border:1px solid #30455f; border-radius:7px; background:#142239; color:#b7c7da; font-size:11px; }
+    .history-url { flex:1 1 auto; min-width:0; color:#9cc4ff; text-decoration:underline; text-underline-offset:2px; overflow-wrap:anywhere; word-break:break-word; }
+    .history-url:hover, .history-url:focus-visible { color:#d7e8ff; }
+    .history-label { flex:0 0 auto; padding:4px 9px; border-radius:999px; border:1px solid #3d5a80; color:#70aaff; font-size:10px; font-weight:700; letter-spacing:.02em; white-space:nowrap; }
+    .history-label.low { color:#6fe0a0; border-color:#2f7a55; }
+    .history-label.medium, .history-label.review { color:#ffd27a; border-color:#8a6a2a; }
+    .history-label.high { color:#ff8f8f; border-color:#8a3a3a; }
+    @media (max-width:560px) { .history-row { flex-direction:column; align-items:flex-start; } }
+    .empty { color:#91a6bf; font-size:11px; }
+    .process-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:18px; max-width:1100px; margin:auto; }
+    .process-card { padding:29px; border:1px solid #30455f; border-radius:11px; background:#192a40; transition:transform .25s,box-shadow .25s,border-color .25s; }
+    .process-card:hover { transform:translateY(-5px); border-color:#3987f5; background:#203550; box-shadow:0 15px 30px rgba(0,0,0,.15); }
+    .process-number { margin-bottom:24px; color:#70aaff; font:600 12px "Space Grotesk",sans-serif; letter-spacing:2px; }
+    .process-card h3 { margin-bottom:12px; color:#f1f6fc; font:600 18px "Space Grotesk",sans-serif; }
+    .process-card p { color:#a7b8cc; font-size:12px; line-height:1.85; }
+    .buyer-section { background:#101c2e; border-top:1px solid #263b55; }
+    .buyer-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:15px; max-width:1100px; margin:auto; }
+    .buyer-card { padding:23px; border:1px solid #30455f; border-radius:10px; background:#192a40; }
+    .buyer-card .buyer-icon { width:38px; height:38px; margin-bottom:18px; display:grid; place-items:center; border-radius:9px; background:#203d61; color:#91c0ff; font-size:18px; }
+    .buyer-card h3 { margin-bottom:9px; color:#edf4fc; font:600 15px "Space Grotesk",sans-serif; }
+    .buyer-card p { color:#a7b8cc; font-size:11px; line-height:1.8; }
+    .about-section { background:#142239; border-top:1px solid #263b55; }
+    .about-content { max-width:850px; margin:auto; text-align:center; }
+    .about-content p { margin-top:15px; color:#b7c7da; font-size:14px; line-height:1.9; }
+    .about-note { margin-top:27px; padding:18px; border:1px solid #304e70; border-radius:8px; background:#192f4b; color:#c1d1e2; font-size:11px; line-height:1.8; }
+    .site-footer { padding:54px 7% 22px; border-top:1px solid #263b55; background:#0b1525; color:#91a6bf; }
+    .footer-main { display:grid; grid-template-columns:1.35fr repeat(4,minmax(0,1fr)); gap:34px; max-width:1250px; margin:0 auto 38px; }
+    .footer-brand { max-width:245px; }
+    .footer-brand-name { display:flex; align-items:center; gap:10px; margin-bottom:13px; color:#edf4fc; font:700 18px "Space Grotesk",sans-serif; }
+    .footer-brand-mark { display:grid; place-items:center; width:34px; height:34px; border-radius:10px; background:#203d61; color:#91c0ff; font-size:18px; }
+    .footer-brand p { color:#91a6bf; font-size:11px; line-height:1.8; }
+    .footer-column h3 { margin:3px 0 15px; color:#edf4fc; font:600 12px "Space Grotesk",sans-serif; }
+    .footer-column ul { display:grid; gap:11px; list-style:none; }
+    .footer-column a,.footer-column li { color:#91a6bf; font-size:11px; line-height:1.6; }
+    .footer-column a:hover,.footer-column a:focus-visible { color:#9cc4ff; text-decoration:underline; text-underline-offset:3px; }
+    .footer-contact-note { color:#91a6bf; font-size:11px; line-height:1.7; }
+    .footer-disclaimer { max-width:1250px; margin:0 auto 20px; padding:14px 16px; border:1px solid #263b55; border-radius:8px; background:#101c2e; color:#91a6bf; font-size:10px; line-height:1.8; }
+    .footer-bottom { max-width:1250px; margin:auto; padding-top:19px; border-top:1px solid #263b55; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; color:#91a6bf; font-size:10px; }
+    .footer-bottom-links { display:flex; flex-wrap:wrap; gap:17px; }
+    .footer-bottom a { color:#91a6bf; }
+    .footer-bottom a:hover,.footer-bottom a:focus-visible { color:#9cc4ff; }
+    @media(max-width:950px) { .footer-main { grid-template-columns:repeat(2,minmax(0,1fr)); gap:28px; } .footer-brand { max-width:100%; } }
+    @media(max-width:560px) { .site-footer { padding:40px 5% 20px; } .footer-main { grid-template-columns:repeat(2,minmax(0,1fr)); gap:25px 18px; } .footer-brand { grid-column:1/-1; } .footer-bottom { align-items:flex-start; flex-direction:column; } .footer-bottom-links { gap:12px; } }
+
+
+    .product-assessment-panel {
+      margin-top:24px; padding:25px; border:1px solid #30455f;
+      border-radius:11px; background:#142239;
+    }
+    .product-assessment-panel h3 {
+      margin-bottom:10px; color:#edf4fc;
+      font:600 22px "Space Grotesk",sans-serif;
+    }
+    .product-assessment-panel > p {
+      margin-bottom:20px; color:#91a6bf; font-size:12px; line-height:1.7;
+    }
+    #productUrlInput {
+      width:100%; min-width:0; padding:16px; border:1px solid #3b5674;
+      border-radius:7px; outline:none; color:#f1f6fc; background:#0c192b;
+      font-size:13px;
+    }
+    #productUrlInput:focus {
+      border-color:#3987f5; box-shadow:0 0 0 3px rgba(57,135,245,.15);
+    }
+    #productUrlInput::placeholder { color:#71869f; }
+    #productCheckButton {
+      min-height:48px; margin-top:12px; padding:0 20px; border:0;
+      border-radius:7px; background:#3987f5; color:white;
+      font-size:11px; font-weight:700;
+    }
+    #productCheckButton:hover { background:#246bd0; }
+    #productCheckButton:disabled { opacity:.6; cursor:wait; }
+    #productResult { margin-top:20px; }
+    #productResult:empty { display:none; }
+    .product-report-title {
+      margin-bottom:15px; color:#edf4fc;
+      font:600 18px "Space Grotesk",sans-serif; overflow-wrap:anywhere;
+    }
+    .product-warning-list { display:grid; gap:9px; }
+    .product-warning {
+      padding:12px; border:1px solid #604b35; border-radius:7px;
+      background:#2a2630; color:#ffcf9c; font-size:11px; line-height:1.7;
+      overflow-wrap:anywhere;
+    }
+    .product-evidence-grid {
+      display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px;
+    }
+    .product-evidence-item {
+      min-width:0; padding:12px; border:1px solid #30455f;
+      border-radius:7px; background:#192a40;
+    }
+    .product-evidence-item strong {
+      display:block; margin-bottom:5px; color:#80b8ff; font-size:10px;
+      text-transform:uppercase; letter-spacing:.6px;
+    }
+    .product-evidence-item span {
+      display:block; color:#dce8f5; font-size:11px; line-height:1.6;
+      overflow-wrap:anywhere;
+    }
+    .product-json {
+      margin-top:12px; padding:13px; overflow:auto; max-height:360px;
+      border:1px solid #30455f; border-radius:7px; background:#0c192b;
+      color:#b7c7da; font:10px/1.6 Consolas,monospace; white-space:pre-wrap;
+      overflow-wrap:anywhere;
+    }
+    @media(max-width:650px) {
+      .product-assessment-panel { padding:18px; }
+      .product-evidence-grid { grid-template-columns:1fr; }
+      #productCheckButton { width:100%; }
+    }
+
+    @media(max-width:950px) {
+      .nav { padding:0 5%; } .nav-links { gap:20px; }
+      .hero { padding-left:6%; padding-right:6%; }
+      .process-grid { grid-template-columns:1fr; }
+      .buyer-grid { grid-template-columns:repeat(2,1fr); }
+    }
+    @media(max-width:800px) {
+      .terminal-grid { grid-template-columns:1fr; }
+      .terminal-visual-panel { display:grid; grid-template-columns:auto 1fr; align-items:center; column-gap:22px; }
+      .terminal-orbit { grid-row:span 2; margin:0 auto; }
+      .terminal-visual-caption,.terminal-visual-subtitle { text-align:left; }
+    }
+    @media(max-width:650px) {
+      .nav { height:68px; padding:0 5%; }
+      .brand { gap:8px; font-size:16px; }
+      .brand-icon { width:34px; height:34px; border-radius:10px; font-size:18px; }
+      .nav-links { gap:10px; }
+      .nav-links a:not(.nav-cta) { display:none; }
+      .nav-links .nav-cta { padding:10px 12px; font-size:10px; }
+      .hero { min-height:100svh; padding:115px 6% 45px; justify-content:center; }
+      .hero-visual img { object-position:55% center; }
+      .hero-visual::after { background:linear-gradient(90deg,rgba(7,19,37,.88),rgba(7,19,37,.48)),linear-gradient(0deg,rgba(7,19,37,.65),transparent 70%); }
+      .hero-top { max-width:100%; }
+      .hero h1 { font-size:clamp(39px,9vw,53px); letter-spacing:-2.2px; margin:20px 0 15px; }
+      .hero-subtitle { font-size:13px; line-height:1.8; }
+      .hero-actions { gap:9px; margin-top:22px; }
+      .primary-btn,.secondary-btn { padding:13px 15px; font-size:11px; }
+      .trust-strip { flex-direction:column; align-items:flex-start; gap:13px; margin-top:32px; }
+      .trust-item { padding:0; font-size:11px; }
+      .trust-item + .trust-item { border-left:0; }
+      .section { padding:72px 5%; }
+      .section-title { font-size:34px; letter-spacing:-1.5px; }
+      .section-desc { font-size:13px; }
+      .terminal-heading { margin-bottom:32px; }
+      .terminal-body { padding:16px; }
+      .terminal-topbar { padding:14px 16px; }
+      .terminal-brand { font-size:11px; }
+      .terminal-input-panel,.terminal-visual-panel { padding:18px; }
+      .input-row { flex-direction:column; }
+      #urlInput,#checkButton { min-height:49px; width:100%; }
+      .metrics,.feature-list { grid-template-columns:1fr; }
+      .terminal-visual-panel { display:block; }
+      .terminal-orbit { margin:5px auto 22px; }
+      .terminal-visual-caption,.terminal-visual-subtitle { text-align:center; }
+      .result-card { padding:16px; }
+      .metric-value { font-size:22px; }
+      .buyer-grid { grid-template-columns:1fr; }
+      footer { padding:25px 5%; }
+    }
+    @media(max-width:380px) {
+      .brand { font-size:14px; }
+      .nav-links .nav-cta { padding:9px; }
+      .hero h1 { font-size:36px; }
+    }
+    @media(prefers-reduced-motion:reduce) {
+      *,*::before,*::after { scroll-behavior:auto !important; animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; }
+    }
+
+    /* AUTHENTICATION */
+    .auth-nav-actions { display:flex; align-items:center; gap:9px; }
+    .auth-nav-btn { padding:10px 15px; border:1px solid rgba(255,255,255,.35); border-radius:8px; background:rgba(16,28,46,.45); color:#fff; font-size:12px; font-weight:700; }
+    .auth-nav-btn.primary { border-color:var(--blue); background:var(--blue); }
+    .auth-nav-btn:hover { filter:brightness(1.12); }
+    .auth-gate { max-width:760px; margin:0 auto 24px; padding:30px; text-align:center; border:1px solid #35516f; border-radius:13px; background:linear-gradient(145deg,#192f4b,#0c192b); box-shadow:0 20px 55px rgba(0,0,0,.2); }
+    .auth-gate-icon { width:54px; height:54px; margin:0 auto 16px; display:grid; place-items:center; border-radius:15px; background:#203d61; color:#91c0ff; font-size:25px; }
+    .auth-gate h3 { margin-bottom:10px; color:#edf4fc; font:600 23px "Space Grotesk",sans-serif; }
+    .auth-gate p { max-width:560px; margin:0 auto 20px; color:#a7b8cc; font-size:13px; line-height:1.8; }
+    .auth-gate-actions { display:flex; justify-content:center; flex-wrap:wrap; gap:10px; }
+    .auth-gate-actions button { padding:13px 20px; border:0; border-radius:7px; background:var(--blue); color:white; font-size:12px; font-weight:700; }
+    .auth-gate-actions button.secondary { border:1px solid #49627e; background:#192a40; }
+    .account-status { display:flex; align-items:center; gap:10px; color:#c8d8e9; font-size:11px; }
+    .account-status button { padding:8px 11px; border:1px solid #49627e; border-radius:7px; background:#192a40; color:#fff; font-size:11px; }
+    .auth-modal { position:fixed; inset:0; z-index:1000; display:none; align-items:center; justify-content:center; padding:20px; background:rgba(3,10,20,.78); backdrop-filter:blur(8px); }
+    .auth-modal.open { display:flex; }
+    .auth-dialog { position:relative; width:min(100%,440px); padding:30px; border:1px solid #35516f; border-radius:15px; background:#142239; box-shadow:0 25px 80px rgba(0,0,0,.45); }
+    .auth-close { position:absolute; top:14px; right:16px; width:34px; height:34px; border:1px solid #3b5674; border-radius:8px; background:#0c192b; color:#dce8f5; font-size:20px; }
+    .auth-dialog h2 { margin:8px 35px 8px 0; color:#edf4fc; font:600 25px "Space Grotesk",sans-serif; }
+    .auth-dialog > p { margin-bottom:22px; color:#91a6bf; font-size:12px; line-height:1.7; }
+    .auth-field { display:block; margin:14px 0; color:#dce8f5; font-size:11px; font-weight:700; }
+    .auth-field input { display:block; width:100%; margin-top:8px; padding:14px; border:1px solid #3b5674; border-radius:7px; outline:none; background:#0c192b; color:#fff; font-size:13px; }
+    .auth-field input:focus { border-color:var(--blue); box-shadow:0 0 0 3px rgba(57,135,245,.15); }
+    .auth-submit { width:100%; margin-top:10px; padding:14px; border:0; border-radius:7px; background:var(--blue); color:white; font-size:12px; font-weight:700; }
+    .auth-submit:disabled { opacity:.6; cursor:wait; }
+    .auth-message { min-height:18px; margin-top:12px; color:#ffbd80; font-size:11px; line-height:1.6; }
+    .auth-switch { margin-top:17px; color:#a7b8cc; text-align:center; font-size:11px; }
+    .auth-switch button { border:0; background:none; color:#80b8ff; font-weight:700; }
+    @media(max-width:800px) { .nav { gap:10px; } .auth-nav-actions { gap:6px; } .auth-nav-btn { padding:9px 10px; font-size:10px; } }
+    @media(max-width:650px) { .nav { align-items:center; } .auth-nav-actions { margin-left:auto; } .auth-nav-btn { padding:8px 9px; } .account-status { font-size:0; gap:5px; } .account-status button { font-size:10px; } .auth-gate { padding:23px 17px; } .auth-dialog { padding:25px 20px; } }
+
+
+
+    /* =========================================
+       TRUSTBRIDGE VISUAL POLISH — PRESENTATION ONLY
+       Existing hero image, content, IDs and workflows are retained.
+    ========================================= */
+    [hidden] { display: none !important; }
+
+    .nav {
+      min-height: 78px;
+      padding-inline: clamp(24px, 5.2vw, 84px);
+      gap: 24px;
+      background: rgba(7, 19, 36, .72);
+      border-bottom-color: rgba(160, 195, 235, .16);
+      box-shadow: 0 8px 30px rgba(2, 10, 22, .12);
+    }
+    .brand { gap: 11px; font-size: 21px; letter-spacing: -.7px; }
+    .brand-icon { width: 42px; height: 42px; border: 1px solid rgba(135,180,235,.22); }
+    .nav-links { gap: clamp(14px, 1.65vw, 27px); font-size: 12px; white-space: nowrap; }
+    .nav-links a:not(.nav-cta) { color: #e5eef9; }
+    .nav-links a:not(.nav-cta):hover { color: #8fc1ff; }
+    .nav-links .nav-cta { padding: 12px 17px; border-radius: 9px; box-shadow: 0 7px 20px rgba(28,111,225,.22); }
+    .auth-nav-actions { display: flex; align-items: center; gap: 8px; }
+    .auth-nav-btn { min-height: 40px; padding: 10px 14px; border-radius: 9px; font-size: 11px; transition: .2s ease; }
+    .auth-nav-btn:not(.primary) { background: rgba(14,32,55,.7); border-color: rgba(167,196,230,.34); }
+    .auth-nav-btn.primary { box-shadow: 0 6px 18px rgba(28,111,225,.2); }
+    .account-status { display: flex; align-items: center; gap: 12px; color: #dce9f8; font-size: 11px; }
+    #accountEmail { max-width: 190px; overflow: hidden; text-overflow: ellipsis; }
+    .account-status button { padding: 10px 13px; border-radius: 9px; background: rgba(14,32,55,.78); border-color: rgba(167,196,230,.34); font-size: 11px; transition: .2s ease; }
+    .account-status button:hover,.auth-nav-btn:hover { transform: translateY(-1px); filter: brightness(1.12); }
+
+    /* Preserve the original hero artwork and its image treatment. */
+    .hero-top { max-width: 720px; }
+    .hero h1 { line-height: 1.07; }
+    .hero-subtitle { max-width: 630px; }
+
+    .section { padding-block: clamp(76px, 8vw, 108px); }
+    .section-head { margin-bottom: 48px; }
+    .section-kicker { letter-spacing: 2.2px; }
+    .section-title { letter-spacing: -1.7px; }
+    .section-desc { max-width: 760px; margin-inline: auto; }
+
+    .terminal-shell {
+      border-color: rgba(115,157,205,.36);
+      border-radius: 17px;
+      box-shadow: 0 28px 80px rgba(0,0,0,.32), 0 1px 0 rgba(255,255,255,.035) inset;
+    }
+    .terminal-topbar { background: #172941; }
+    .terminal-input-panel,.terminal-visual-panel,.result-card {
+      border-color: rgba(115,157,205,.25);
+      border-radius: 12px;
+    }
+    #urlInput,#productUrlInput,.auth-field input { border-radius: 9px; }
+    #checkButton,#productCheckButton,.auth-submit { border-radius: 9px; box-shadow: 0 7px 18px rgba(28,111,225,.18); }
+    .metric,.shopping-check,.recommendation,.technical-details,.terminal-info { border-radius: 9px; }
+    .process-card,.buyer-card {
+      border-color: rgba(115,157,205,.24);
+      border-radius: 14px;
+      box-shadow: 0 12px 32px rgba(0,0,0,.10);
+    }
+    .process-card { padding: 30px; }
+    .buyer-card { padding: 25px; }
+    .process-card:hover,.buyer-card:hover { border-color: rgba(89,157,244,.62); }
+    .about-note { border-radius: 11px; }
+    footer { font-size: 11px; }
+
+    .auth-gate { border-color: rgba(115,157,205,.35); border-radius: 16px; }
+    .auth-dialog { border-radius: 17px; }
+    .auth-field input { padding: 14px 15px; }
+
+    @media(max-width:1100px) {
+      .nav { padding-inline: 3.5%; gap: 14px; }
+      .brand { font-size: 18px; }
+      .nav-links { gap: 13px; font-size: 11px; }
+      .nav-links .nav-cta { padding: 11px 13px; }
+      .auth-nav-btn { padding-inline: 11px; }
+      #accountEmail { max-width: 145px; }
+    }
+    @media(max-width:800px) {
+      .nav { position: absolute; min-height: 70px; height: auto; padding: 12px 5%; flex-wrap: wrap; }
+      .nav-links { width: 100%; justify-content: center; flex-wrap: wrap; gap: 12px 18px; padding: 3px 0 5px; }
+      .brand { margin-right: auto; }
+      .account-status { margin-left: auto; }
+      #accountEmail { max-width: 170px; }
+      .hero { padding-top: 150px; }
+    }
+    @media(max-width:650px) {
+      .nav { padding: 10px 5%; }
+      .nav-links { justify-content: flex-start; gap: 9px 14px; font-size: 10px; }
+      .nav-links .nav-cta { padding: 9px 11px; }
+      .auth-nav-actions { margin-left: auto; }
+      .account-status { margin-left: auto; }
+      #accountEmail { display: none; }
+      .hero { padding-top: 160px; }
+      .section { padding-block: 70px; }
+    }
+
+  </style>
 </head>
 
 <body>
-
-<div class="container">
-
-    <div class="logo">
-
-        TrustBridge AI
-
+  <section class="hero">
+    <div class="hero-visual">
+      <img id="heroImage" src="{{ url_for('static', filename='images/trustbridge.webp') }}" alt="Global digital logistics ecosystem" fetchpriority="high">
+      <div class="image-fallback" id="imageFallback">
+        <strong>TrustBridge AI</strong>
+        <span>Global connections · Digital trust</span>
+        <span>Hero image could not be loaded.</span>
+      </div>
     </div>
 
-    <p class="subtitle">
+    <nav class="nav">
+      <a class="brand" href="#" aria-label="TrustBridge AI home">
+        <span class="brand-icon">✳</span>
+        <span>TrustBridge <em>AI</em></span>
+      </a>
+      <div class="nav-links">
+        <a href="#technology">Technology</a>
+        <a href="#scanner">Risk Scanner</a>
+        <a href="#buyer-protection">Buyer Protection</a>
+        <a href="#about">About</a>
+        <a class="nav-cta" href="#scanner">Check a website ↗</a>
+        <div class="auth-nav-actions" id="authNavActions">
+          <button class="auth-nav-btn" id="navLoginButton" type="button">Log in</button>
+          <button class="auth-nav-btn primary" id="navSignupButton" type="button">Sign up</button>
+        </div>
+        <div class="account-status" id="accountStatus" hidden>
+          <span id="accountEmail"></span>
+          <button id="logoutButton" type="button">Log out</button>
+        </div>
+      </div>
+    </nav>
 
-        AI-Powered Digital Trust & Scam Detection
-
-    </p>
-
-    <label
-
-        class="input-label"
-
-        for="urlInput"
-
-    >
-
-        Website URL
-
-    </label>
-
-    <input
-
-        type="text"
-
-        id="urlInput"
-
-        placeholder="Enter a URL, e.g. https://www.google.com"
-
-    >
-
-    <button
-
-        id="checkButton"
-
-        onclick="checkWebsite()"
-
-    >
-
-        🔍 Analyze Website
-
-    </button>
-
-    <div id="result"></div>
-
-    <div id="history">
-
-    <h3>📋 Recent Scans</h3>
-
-</div>
-    <div class="footer">
-
-        TrustBridge AI analyzes URL-based risk signals
-
-        using machine learning.
-
+    <div class="hero-top">
+      <div class="eyebrow"><span class="eyebrow-dot"></span>Digital Trust Intelligence</div>
+      <h1>TrustBridge <span>AI.</span><br>Shop anywhere.<br>Know who to trust.</h1>
+      <p class="hero-subtitle">
+        Online shopping connects us to opportunities around the world.
+        But how do you know which websites, sellers and products deserve
+        your trust? TrustBridge AI helps buyers examine digital risks
+        and make more informed decisions.
+      </p>
+      <div class="hero-actions">
+        <a class="primary-btn" href="#scanner">Check a website ↗</a>
+        <a class="secondary-btn" href="#technology">Discover our approach ↓</a>
+      </div>
     </div>
 
-</div>
+    <div class="trust-strip">
+      <div class="trust-item"><span class="trust-icon">✓</span>Website authenticity</div>
+      <div class="trust-item"><span class="trust-icon">◎</span>Risk-aware shopping</div>
+      <div class="trust-item"><span class="trust-icon">↗</span>Evidence-based decisions</div>
+    </div>
+  </section>
 
-<script>
-let scanHistory = [];
-async function checkWebsite() {
+  <main>
+    <section class="section scanner-section" id="scanner">
+      <div class="terminal-heading">
+        <div class="section-kicker">01 / INTELLIGENCE TERMINAL</div>
+        <h2 class="section-title">Start with the website.</h2>
+        <p class="section-desc">
+          Enter a website address to examine its URL characteristics.
+          TrustBridge AI checks whether the domain matches its configured
+          official-domain list and evaluates the URL using its machine-learning model.
+        </p>
+      </div>
 
-    const urlInput =
+      <div class="auth-gate" id="authGate">
+        <div class="auth-gate-icon">⌑</div>
+        <h3>Your digital trust workspace starts here.</h3>
+        <p>Create a free account or log in to access the website scanner and Alibaba buyer assessment. Your account keeps the analysis tools available to authenticated users.</p>
+        <div class="auth-gate-actions">
+          <button type="button" id="gateSignupButton">Create an account</button>
+          <button type="button" class="secondary" id="gateLoginButton">I already have an account</button>
+        </div>
+      </div>
 
-        document.getElementById("urlInput");
-
-    const result =
-        document.getElementById("result");
-
-    const button =
-
-        document.getElementById("checkButton");
-
-    const url =
-
-        urlInput.value.trim();
-
-    // ==========================================
-
-    // EMPTY URL
-
-    // ==========================================
-    if  (!url) {
-
-        result.innerHTML = `
-
-            <div class="result-card">
-
-                <div class="result-title suspicious">
-
-                    ⚠️ Please enter a URL
-
-                </div>
-
-            </div>
-
-        `;
-
-        return;
-
-    }
-
-    // ==========================================
-
-    // LOADING
-
-    // ==========================================
-
-   result.innerHTML = `
-
-    <div class="result-card">
-
-        <div class="loading">
-
-            🔍 Analyzing website...
-
-            <br><br>
-
-            ✓ Checking URL structure...
-
-            <br>
-
-            ✓ Extracting security signals...
-
-            <br>
-
-            ✓ Running AI model...
-
-            <br>
-
-            ✓ Calculating Trust Score...
-
+      <div class="terminal-shell" id="protectedTools" hidden>
+        <div class="terminal-topbar">
+          <div class="terminal-brand"><span class="terminal-symbol">⌘</span>TRUSTBRIDGE / WEBSITE ANALYSIS</div>
+          <div class="terminal-status"><span class="status-dot"></span>SYSTEM ONLINE</div>
         </div>
 
-    </div>
-
-`;
-
-    button.disabled = true;
-
-// Start timer
-
-const startTime = performance.now();
-
-try {
-        // ==========================================
-
-        // PREPARE URL
-
-        // ==========================================
-
-        let cleanUrl = url;
-if (
-
-    !cleanUrl.startsWith("http://") &&
-
-    !cleanUrl.startsWith("https://")
-
-) {
-
-    cleanUrl =
-
-        "https://" + cleanUrl;
-
-}
-
-        // ==========================================
-
-        // SEND URL TO BACKEND
-
-        // ==========================================
-await new Promise(resolve => setTimeout(resolve, 2000));
-        const response = await fetch(
-
-            "/predict",
-
-            {
-
-                method: "POST",
-
-                headers: {
-
-                    "Content-Type":
-
-                        "application/json"
-
-                },
-
-                body: JSON.stringify({
-
-                    url: cleanUrl
-
-                })
-
-            }
-
-        );
-
-        const data =
-
-            await response.json();
-function updateHistory() {
-
-    const history = document.getElementById("history");
-
-    history.innerHTML = `
-
-        <h3>📋 Recent Scans</h3>
-
-        ${scanHistory.map(item => `
-
-            <div class="history-item">
-
-                ${item.risk} 
-
-                <br>
-
-                ${item.url}
-
-                <br>
-
-                Trust Score: ${item.score}/100
-
+        <div class="terminal-body">
+          <div class="terminal-grid">
+            <div class="terminal-input-panel">
+              <div class="terminal-label">TARGET / 001</div>
+              <h3 class="terminal-input-title">Examine a website.</h3>
+              <p class="terminal-input-description">
+                Enter the website address you want to examine.
+                The system will analyze its domain and URL characteristics
+                and return a model-based assessment.
+              </p>
+              <label class="input-label" for="urlInput">Website address</label>
+              <div class="input-row">
+                <input type="text" id="urlInput" placeholder="https://example.com" autocomplete="url" aria-label="Enter website URL">
+                <button id="checkButton" type="button">ANALYZE ↗</button>
+              </div>
+              <p class="hint">Enter a complete website address. If you omit the protocol, HTTPS will be added automatically.</p>
+              <div class="terminal-divider"></div>
+              <h3 class="pipeline-title">Analysis pipeline</h3>
+              <div class="pipeline-list">
+                <div class="pipeline-step"><span class="pipeline-number">01</span><div class="pipeline-copy"><strong>Website identification</strong><span>Domain and URL preparation</span></div></div>
+                <div class="pipeline-step"><span class="pipeline-number">02</span><div class="pipeline-copy"><strong>Feature extraction</strong><span>Numerical URL characteristics</span></div></div>
+                <div class="pipeline-step"><span class="pipeline-number">03</span><div class="pipeline-copy"><strong>Model assessment</strong><span>Prediction and risk evaluation</span></div></div>
+              </div>
             </div>
 
-        `).join("")}
+            <div class="terminal-visual-panel">
+              <div class="terminal-orbit"><span class="orbit-core">⌘</span></div>
+              <h3 class="terminal-visual-caption">AI Analysis Environment</h3>
+              <p class="terminal-visual-subtitle">Examining digital signals through structured URL feature analysis.</p>
+              <div class="terminal-info">
+                <strong>PROCESS:</strong> Machine-learning analysis<br>
+                <strong>INPUT:</strong> Website URL<br>
+                <strong>OUTPUT:</strong> URL-level assessment
+              </div>
+            </div>
+          </div>
 
-    `;
+          <section class="product-assessment-panel" aria-labelledby="productAssessmentHeading">
+            <div class="terminal-label">TARGET / 002</div>
+            <h3 id="productAssessmentHeading">Assess an Alibaba product.</h3>
+            <p>
+              Enter a direct Alibaba product-detail URL to examine available platform,
+              seller, product-listing and transaction-protection evidence. This assessment
+              is separate from the website URL scanner above.
+            </p>
+            <label class="input-label" for="productUrlInput">Alibaba product URL</label>
+            <input
+              type="url"
+              id="productUrlInput"
+              placeholder="https://www.alibaba.com/product-detail/Example_123456789.html"
+              autocomplete="url"
+              aria-label="Enter an Alibaba product URL"
+            >
+            <button id="productCheckButton" type="button">ASSESS PRODUCT ↗</button>
+            <p class="hint">
+              Only direct Alibaba product-detail URLs are supported. Evidence availability
+              varies, and provider-reported information is not automatically independently verified.
+            </p>
+            <div id="productResult" aria-live="polite"></div>
+          </section>
 
+          <div class="terminal-output">
+            <div class="terminal-output-label">ANALYSIS REPORT</div>
+            <div id="result" aria-live="polite"></div>
+          </div>
+
+          <div class="terminal-history">
+            <h3>Recent analysis records</h3>
+            <div id="historyList"><p class="empty">No analysis records yet. Your recent analyses will appear here.</p></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="technology">
+      <div class="section-head">
+        <div class="section-kicker">02 / THE PROCESS</div>
+        <h2 class="section-title">From signals to insight.</h2>
+        <p class="section-desc">Our website scanner combines domain recognition, URL feature extraction and machine-learning assessment. Each step contributes a different piece of information.</p>
+      </div>
+      <div class="process-grid">
+        <article class="process-card">
+          <div class="process-number">01 / IDENTIFICATION</div>
+          <h3>Domain recognition</h3>
+          <p>The submitted hostname is compared against a locally configured list of official domains. A match indicates domain recognition, not proof that a seller or transaction is trustworthy.</p>
+        </article>
+        <article class="process-card">
+          <div class="process-number">02 / ANALYSIS</div>
+          <h3>URL feature extraction</h3>
+          <p>URL characteristics such as length, HTTPS usage, domain structure, numerical patterns and suspicious indicators are transformed into numerical features.</p>
+        </article>
+        <article class="process-card">
+          <div class="process-number">03 / ASSESSMENT</div>
+          <h3>Machine-learning prediction</h3>
+          <p>The model evaluates the extracted features and returns a prediction and associated risk indicators to help users investigate unfamiliar websites.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="section buyer-section" id="buyer-protection">
+      <div class="section-head">
+        <div class="section-kicker">03 / THE BUYER'S PERSPECTIVE</div>
+        <h2 class="section-title">A website is only the beginning.</h2>
+        <p class="section-desc">A genuine marketplace domain does not automatically make every seller, product or transaction trustworthy. A complete buyer assessment needs several kinds of evidence.</p>
+      </div>
+      <div class="buyer-grid">
+        <article class="buyer-card"><div class="buyer-icon">◎</div><h3>Website authenticity</h3><p>Is the website using a recognized official domain, or could the address be impersonating a known platform?</p></article>
+        <article class="buyer-card"><div class="buyer-icon">♙</div><h3>Seller reliability</h3><p>Is the seller's identity supported by profile information, business records and independently verifiable evidence?</p></article>
+        <article class="buyer-card"><div class="buyer-icon">◇</div><h3>Product evidence</h3><p>Are product specifications, certificates and claims supported by reliable and consistent evidence?</p></article>
+        <article class="buyer-card"><div class="buyer-icon">✓</div><h3>Buyer protection</h3><p>Are payment protections, order coverage, dispute options and genuine buyer experiences available for the transaction?</p></article>
+      </div>
+    </section>
+
+    <section class="section about-section" id="about">
+      <div class="about-content">
+        <div class="section-kicker">04 / TRUSTBRIDGE AI</div>
+        <h2 class="section-title">Trust deserves evidence.</h2>
+        <p>TrustBridge AI is designed to help people make more informed decisions when navigating online marketplaces and unfamiliar websites. It brings together technical URL analysis and a broader buyer-focused approach to digital trust.</p>
+        <p>Rather than treating a website's appearance or domain name as proof of reliability, our approach distinguishes between website authenticity, seller credibility, product evidence and transaction protection.</p>
+        <div class="about-note">Transparency matters. An assessment should clearly distinguish verified information from missing or unverified evidence. When something has not been checked, it should be reported as unknown — not automatically labelled safe or fraudulent.</div>
+      </div>
+    </section>
+  </main>
+
+
+  <div class="auth-modal" id="authModal" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+    <div class="auth-dialog">
+      <button class="auth-close" id="authCloseButton" type="button" aria-label="Close">×</button>
+      <div class="section-kicker">TRUSTBRIDGE AI ACCOUNT</div>
+      <h2 id="authTitle">Create your account</h2>
+      <p id="authDescription">Sign up to access website analysis and Alibaba buyer assessments.</p>
+      <form id="authForm">
+        <label class="auth-field">Email address
+          <input id="authEmail" name="email" type="email" autocomplete="email" maxlength="254" required placeholder="you@example.com">
+        </label>
+        <label class="auth-field">Password
+          <input id="authPassword" name="password" type="password" autocomplete="new-password" minlength="8" maxlength="128" required placeholder="At least 8 characters">
+        </label>
+        <button class="auth-submit" id="authSubmitButton" type="submit">Create account</button>
+      </form>
+      <div class="auth-message" id="authMessage" role="status" aria-live="polite"></div>
+      <div class="auth-switch" id="authSwitch">Already registered? <button type="button" id="authSwitchButton">Log in</button></div>
+    </div>
+  </div>
+
+  <footer class="site-footer" aria-label="Website footer">
+    <div class="footer-main">
+      <div class="footer-brand">
+        <div class="footer-brand-name"><span class="footer-brand-mark" aria-hidden="true">◇</span>TrustBridge AI</div>
+        <p>Shop with confidence. Understand the evidence. Make more informed online buying decisions.</p>
+      </div>
+      <nav class="footer-column" aria-label="For consumers">
+        <h3>For Consumers</h3>
+        <ul>
+          <li><a href="#buyer-protection">Online shopping safety</a></li>
+          <li><a href="#technology">How TrustBridge works</a></li>
+          <li><a href="#scanner">Check a website</a></li>
+          <li><a href="#buyer-protection">Buyer protection guide</a></li>
+        </ul>
+      </nav>
+      <nav class="footer-column" aria-label="For businesses">
+        <h3>For Businesses</h3>
+        <ul>
+          <li><a href="#about">About the project</a></li>
+          <li><span class="footer-contact-note">Partnership inquiries: contact the project team through the OPC competition platform.</span></li>
+        </ul>
+      </nav>
+      <nav class="footer-column" aria-label="About TrustBridge">
+        <h3>About TrustBridge</h3>
+        <ul>
+          <li><a href="#about">About us</a></li>
+          <li><a href="#technology">Our methodology</a></li>
+          <li><a href="#buyer-protection">Our assessment approach</a></li>
+        </ul>
+      </nav>
+      <div class="footer-column">
+        <h3>Contact & Feedback</h3>
+        <p class="footer-contact-note">For questions, feedback or project inquiries, please reach the TrustBridge AI team through the OPC competition platform.</p>
+      </div>
+    </div>
+    <div class="footer-disclaimer"><strong>Disclaimer:</strong> TrustBridge AI provides automated assessments based on available data and technical indicators. Scores are informational and are not guarantees that a website, seller, product or transaction is safe or unsafe. Missing or unverified evidence should not be interpreted as proof of fraud or proof of trustworthiness. Always verify important details independently before making a purchase.</div>
+    <div class="footer-bottom">
+      <span>© 2026 TrustBridge AI. All rights reserved.</span>
+      <span>Shop anywhere. Know who to trust.</span>
+    </div>
+  </footer>
+
+  
+<script>
+  /* =========================================
+     HERO IMAGE ERROR HANDLING
+  ========================================= */
+
+  const heroImage = document.getElementById("heroImage");
+  const imageFallback = document.getElementById("imageFallback");
+
+  heroImage.addEventListener("error", () => {
+    heroImage.style.display = "none";
+    imageFallback.style.display = "flex";
+    console.error("TrustBridge hero image failed to load.");
+  });
+
+
+  /* =========================================
+     SCANNER ELEMENTS
+  ========================================= */
+
+  const urlInput = document.getElementById("urlInput");
+  const checkButton = document.getElementById("checkButton");
+  const result = document.getElementById("result");
+  const historyList = document.getElementById("historyList");
+
+  const authModal = document.getElementById("authModal");
+  const authForm = document.getElementById("authForm");
+  const authEmail = document.getElementById("authEmail");
+  const authPassword = document.getElementById("authPassword");
+  const authTitle = document.getElementById("authTitle");
+  const authDescription = document.getElementById("authDescription");
+  const authSubmitButton = document.getElementById("authSubmitButton");
+  const authMessage = document.getElementById("authMessage");
+  const authSwitch = document.getElementById("authSwitch");
+  const authSwitchButton = document.getElementById("authSwitchButton");
+  const authNavActions = document.getElementById("authNavActions");
+  const accountStatus = document.getElementById("accountStatus");
+  const accountEmail = document.getElementById("accountEmail");
+  const authGate = document.getElementById("authGate");
+  const protectedTools = document.getElementById("protectedTools");
+
+  let csrfToken = "";
+  let authMode = "register";
+  let isAuthenticated = false;
+
+  let scans = [];
+  let requestInProgress = false;
+
+
+  /* =========================================
+     SAFE DOM HELPERS
+  ========================================= */
+
+  function el(tag, cls, text) {
+    const node = document.createElement(tag);
+
+    if (cls) node.className = cls;
+    if (text !== undefined) node.textContent = String(text);
+
+    return node;
+  }
+
+
+  /* =========================================
+     URL VALIDATION
+  ========================================= */
+
+  function normalizeUrl(value) {
+    let raw = String(value || "").trim();
+
+    if (!raw) {
+      throw new Error("Please enter a website URL.");
+    }
+
+    if (raw.length > 2048) {
+      throw new Error("The website address is too long.");
+    }
+
+    if (!/^https?:\/\//i.test(raw)) {
+      raw = "https://" + raw;
+    }
+
+    let parsed;
+
+    try {
+      parsed = new URL(raw);
+    } catch {
+      throw new Error("Please enter a valid website URL.");
+    }
+
+    if (
+      !["http:", "https:"].includes(parsed.protocol) ||
+      !parsed.hostname ||
+      !parsed.hostname.includes(".") ||
+      parsed.hostname.startsWith(".") ||
+      parsed.hostname.endsWith(".") ||
+      parsed.hostname.includes("..") ||
+      parsed.username ||
+      parsed.password
+    ) {
+      throw new Error(
+        "Please enter a valid HTTP or HTTPS website URL without embedded login credentials."
+      );
+    }
+
+    return parsed.href;
+  }
+
+
+  /* =========================================
+     LOADING AND ERROR STATES
+  ========================================= */
+
+  function showLoading() {
+    result.replaceChildren();
+
+    const row = el("div", "loading");
+
+    row.append(
+      el("span", "spinner"),
+      el(
+        "span",
+        "",
+        "Examining the website address and URL characteristics..."
+      )
+    );
+
+    result.append(row);
+  }
+
+  function showError(message) {
+    result.replaceChildren(
+      el("div", "error", message)
+    );
+  }
+
+
+  /* =========================================
+     FORMATTING HELPERS
+  ========================================= */
+
+  function formatPercent(value) {
+    if (
+      value === null ||
+      value === undefined ||
+      value === ""
+    ) {
+      return "N/A";
+    }
+
+    const number = Number(value);
+
+    if (!Number.isFinite(number) || number < 0 || number > 100) {
+      return "N/A";
+    }
+
+    return number.toFixed(1) + "%";
+  }
+
+  function formatScore(value) {
+    if (
+      value === null ||
+      value === undefined ||
+      value === ""
+    ) {
+      return "N/A";
+    }
+
+    const number = Number(value);
+
+    if (!Number.isFinite(number)) {
+      return "N/A";
+    }
+
+    return number.toFixed(0) + "/100";
+  }
+
+  function getDomain(url) {
+    try {
+      return new URL(url).hostname;
+    } catch {
+      return url;
+    }
+  }
+
+  function displayValue(value, fallback = "Not provided") {
+    if (
+      value === null ||
+      value === undefined ||
+      value === ""
+    ) {
+      return fallback;
+    }
+
+    return String(value);
+  }
+
+
+  /* =========================================
+     BACKEND STATUS NORMALIZATION
+  ========================================= */
+
+  function normalizeStatus(value) {
+    return String(value ?? "")
+      .trim()
+      .toUpperCase()
+      .replace(/[\s-]+/g, "_");
+  }
+
+
+  /* =========================================
+     MODEL PREDICTION INTERPRETATION
+
+     Backend class mapping:
+     0 = PHISHING
+     1 = LEGITIMATE
+  ========================================= */
+
+  function getPrediction(data) {
+    const raw =
+      data.model_prediction ??
+      data.prediction ??
+      data.label ??
+      "UNKNOWN";
+
+    if (typeof raw === "number") {
+      if (raw === 0) return "PHISHING";
+      if (raw === 1) return "LEGITIMATE";
+    }
+
+    const value = String(raw).trim().toUpperCase();
+
+    if (value === "0") return "PHISHING";
+    if (value === "1") return "LEGITIMATE";
+
+    if (value.includes("PHISHING")) return "PHISHING";
+    if (value.includes("LEGITIMATE")) return "LEGITIMATE";
+
+    return "UNKNOWN";
+  }
+
+
+  /* =========================================
+     SECURITY ASSESSMENT INTERPRETATION
+  ========================================= */
+
+  function isImpersonationFlagged(data) {
+    return (
+      data.possible_brand_impersonation === true ||
+      normalizeStatus(data.security_assessment) ===
+        "POSSIBLE_BRAND_IMPERSONATION"
+    );
+  }
+
+  function isRequiresReview(data) {
+    const assessment = normalizeStatus(data.security_assessment);
+
+    return (
+      assessment.includes("REVIEW") ||
+      assessment === "REQUIRES_REVIEW"
+    );
+  }
+
+
+  /*
+    Keep the raw ML warning separate from
+    the final user-facing assessment.
+  */
+
+  function isModelPhishingFlagged(data) {
+    return (
+      data.is_phishing === true ||
+      getPrediction(data) === "PHISHING"
+    );
+  }
+
+
+  /*
+    Priority:
+    1. Possible brand impersonation
+    2. Backend review status
+    3. Model phishing warning
+    4. Model did not flag the URL
+    5. Unknown
+  */
+
+  function getAssessmentState(data) {
+    if (isImpersonationFlagged(data)) {
+      return "IMPERSONATION";
+    }
+
+    if (isRequiresReview(data)) {
+      return "REVIEW";
+    }
+
+    const backendRisk = normalizeStatus(data.risk_level);
+
+    if (
+      backendRisk.includes("REVIEW") ||
+      backendRisk.includes("INSUFFICIENT_EVIDENCE")
+    ) {
+      return "REVIEW";
+    }
+
+    if (isModelPhishingFlagged(data)) {
+      return "PHISHING";
+    }
+
+    if (getPrediction(data) === "LEGITIMATE") {
+      return "LEGITIMATE";
+    }
+
+    return "UNKNOWN";
+  }
+
+
+  function getRiskText(data) {
+  const state = getAssessmentState(data);
+
+  if (state === "IMPERSONATION") {
+    return "Possible Brand Impersonation";
+  }
+
+  if (state === "REVIEW") {
+    return "Requires Review";
+  }
+
+  if (state === "PHISHING") {
+    return "Potentially Suspicious";
+  }
+
+  if (state === "LEGITIMATE") {
+    if (data.domain_recognized === true) {
+      return "Low Risk";
+    }
+
+    return "Model Did Not Flag URL";
+  }
+
+  return "Not Determined";
 }
-            // Stop timer
 
-const endTime = performance.now();
 
-const analysisTime = ((endTime - startTime) / 1000).toFixed(2);
-        // ==========================================
+  /* =========================================
+     REPORT COMPONENT HELPERS
+  ========================================= */
 
-        // ERROR
+  function makeMetric(value, label, note) {
+    const metric = el("div", "metric");
 
-        // ==========================================
+    metric.append(
+      el("span", "metric-value", value),
+      el("span", "metric-label", label)
+    );
+
+    if (note) {
+      metric.append(el("span", "metric-note", note));
+    }
+
+    return metric;
+  }
+
+  function makeShoppingCheck(title, description) {
+    const item = el("div", "shopping-check");
+
+    item.append(
+      el("span", "shopping-check-icon", "—")
+    );
+
+    const copy = document.createElement("div");
+
+    copy.append(
+      el("strong", "", title),
+      el("span", "", description)
+    );
+
+    item.append(copy);
+
+    return item;
+  }
+
+  function addDetail(parent, text, className = "report-detail") {
+    parent.append(el("p", className, text));
+  }
+
+
+  /* =========================================
+     RISK PILL STYLING
+  ========================================= */
+
+  function getRiskClass(riskText, state) {
+    const risk = String(riskText).toLowerCase();
+
+    if (
+      state === "IMPERSONATION" ||
+      risk.includes("impersonation")
+    ) {
+      return "review";
+    }
+
+    if (state === "REVIEW" || risk.includes("review")) {
+      return "review";
+    }
+
+    if (
+      state === "PHISHING" ||
+      risk.includes("suspicious") ||
+      risk.includes("high")
+    ) {
+      return "high";
+    }
+
+    if (
+      risk.includes("medium") ||
+      risk.includes("moderate")
+    ) {
+      return "medium";
+    }
+
+    if (risk.includes("low")) {
+      return "low";
+    }
+
+    return "";
+  }
+
+
+  /* =========================================
+     MAIN REPORT
+  ========================================= */
+
+  function showResults(data, url) {
+    result.replaceChildren();
+
+    const card = el("div", "result-card");
+
+    const domain = getDomain(url);
+    const prediction = getPrediction(data);
+    const assessmentState = getAssessmentState(data);
+
+    const impersonationFlagged =
+      assessmentState === "IMPERSONATION";
+
+    const phishingFlagged =
+      isModelPhishingFlagged(data);
+
+    const requiresReview =
+      assessmentState === "REVIEW";
+
+    const riskText = getRiskText(data);
+
+
+    /* REPORT HEADER */
+
+    const head = el("div", "result-head");
+
+    head.append(
+      el("h3", "", "Website analysis report")
+    );
+
+    const riskPill = el("span", "risk-pill", riskText);
+    const riskClass = getRiskClass(riskText, assessmentState);
+
+    if (riskClass) {
+      riskPill.classList.add(riskClass);
+    }
+
+    head.append(riskPill);
+    card.append(head);
+
+
+    /* INTRODUCTION */
+
+    const intro = el("div", "report-intro");
+
+    intro.append(
+      el("strong", "", "Website examined: "),
+      document.createTextNode(domain)
+    );
+
+    intro.append(
+      document.createElement("br"),
+      document.createTextNode(
+        "This report evaluates the website address. It does not automatically verify the seller, product or purchase."
+      )
+    );
+
+    card.append(intro);
+
+
+    /* METRICS */
+
+    const metrics = el("div", "metrics");
+
+    metrics.append(
+      makeMetric(
+        formatScore(data.trust_score),
+        "Model-derived URL score",
+        "Based on URL characteristics only. It does not measure seller reliability, product authenticity, or transaction safety."
+      ),
+
+      makeMetric(
+        formatPercent(
+          data.phishing_probability ??
+          data.model_phishing_probability
+        ),
+        "Model phishing probability",
+        "A model estimate, not proof of malicious activity."
+      ),
+
+      makeMetric(
+        formatPercent(
+          data.confidence ??
+          data.ai_confidence
+        ),
+        "Model prediction confidence",
+        "Confidence in the model's prediction, not certainty."
+      )
+    );
+
+    card.append(metrics);
+
+
+    /* 1. WEBSITE AUTHENTICITY */
+
+    const websiteSection = el("div", "report-section");
+
+    websiteSection.append(
+      el("h4", "", "1. Website authenticity")
+    );
+
+    if (data.domain_recognized === true) {
+      websiteSection.append(
+        el(
+          "p",
+          "report-positive",
+          "✓ This hostname matches a domain in TrustBridge AI's configured official-domain list."
+        )
+      );
+
+      addDetail(
+        websiteSection,
+        "Recognized domain: " +
+          displayValue(data.recognized_domain_root, domain)
+      );
+
+      addDetail(
+        websiteSection,
+        "This is a domain-list match. It does not independently verify the seller, product, listing or transaction."
+      );
+
+    } else if (data.domain_recognized === false) {
+      websiteSection.append(
+        el(
+          "p",
+          "report-warning",
+          "⚠ This hostname was not recognized in TrustBridge AI's configured official-domain list."
+        )
+      );
+
+      addDetail(
+        websiteSection,
+        "An unrecognized domain is not automatically fraudulent. Check the spelling and seek additional evidence."
+      );
+
+    } else {
+      websiteSection.append(
+        el(
+          "p",
+          "report-neutral",
+          "Domain recognition information was not provided by the backend."
+        )
+      );
+    }
+
+    if (data.domain_status) {
+      addDetail(
+        websiteSection,
+        "Domain status: " + String(data.domain_status)
+      );
+    }
+
+    card.append(websiteSection);
+
+
+    /* 2. URL SECURITY ASSESSMENT */
+
+    const modelSection = el("div", "report-section");
+
+    modelSection.append(
+      el("h4", "", "2. URL security assessment")
+    );
+
+    if (impersonationFlagged) {
+      modelSection.append(
+        el(
+          "p",
+          "report-warning",
+          "⚠ This hostname may be impersonating a recognized brand."
+        )
+      );
+
+      addDetail(
+        modelSection,
+        "The hostname did not match the configured official domain. This is a potential impersonation warning, not independent proof of malicious activity."
+      );
+
+    } else if (requiresReview) {
+      modelSection.append(
+        el(
+          "p",
+          "report-warning",
+          "⚠ This URL requires further review. It has not been classified as confirmed phishing."
+        )
+      );
+
+      if (data.domain_recognized === true) {
+        addDetail(
+          modelSection,
+          "The hostname matches a configured official domain, but the backend returned a review status for this particular URL."
+        );
+      } else if (data.domain_recognized === false) {
+        addDetail(
+          modelSection,
+          "The hostname was not recognized in the configured domain list. The result requires further investigation."
+        );
+      } else {
+        addDetail(
+          modelSection,
+          "The backend returned a review status. Domain recognition information is not available."
+        );
+      }
+
+      addDetail(
+        modelSection,
+        "A review status is not a confirmed phishing verdict. Examine the exact page and destination before proceeding."
+      );
+
+    } else if (phishingFlagged) {
+      modelSection.append(
+        el(
+          "p",
+          "report-warning",
+          "⚠ The machine-learning model flagged this URL as potentially suspicious."
+        )
+      );
+
+      addDetail(
+        modelSection,
+        "Avoid entering passwords, payment information or personal details until you have independently checked the website."
+      );
+
+      addDetail(
+        modelSection,
+        "A model prediction is a warning signal, not proof that a website is malicious."
+      );
+
+    } else if (prediction === "LEGITIMATE") {
+      modelSection.append(
+        el(
+          "p",
+          "report-positive",
+          "✓ The machine-learning model did not flag this URL as phishing."
+        )
+      );
+
+      addDetail(
+        modelSection,
+        "This prediction is based on URL characteristics. It does not guarantee that the website or a purchase is safe."
+      );
+
+    } else {
+      modelSection.append(
+        el(
+          "p",
+          "report-neutral",
+          "The model did not return a clearly interpretable prediction."
+        )
+      );
+
+      addDetail(
+        modelSection,
+        "Do not interpret missing or unclear model information as proof that the website is safe."
+      );
+    }
+
+    if (data.security_message) {
+      addDetail(
+        modelSection,
+        String(data.security_message)
+      );
+    }
+
+    card.append(modelSection);
+
+
+    /* 3. PURCHASE EVIDENCE */
+
+    const shoppingSection = el("div", "report-section");
+
+    shoppingSection.append(
+      el("h4", "", "3. What about your purchase?")
+    );
+
+    shoppingSection.append(
+      el(
+        "p",
+        "report-neutral",
+        "The current website scanner evaluates the URL. The following purchase checks are separate and have not been verified by this endpoint."
+      )
+    );
+
+    const shoppingList = el("div", "shopping-check-list");
+
+    shoppingList.append(
+      makeShoppingCheck(
+        "Seller reliability — Not assessed",
+        "Seller identity, business registration and supplier history have not been checked by this URL scan."
+      ),
+
+      makeShoppingCheck(
+        "Product authenticity — Not assessed",
+        "Product specifications, certificates and seller claims have not been verified by this URL scan."
+      ),
+
+      makeShoppingCheck(
+        "Buyer protection — Not assessed",
+        "Payment coverage, order eligibility and dispute protection depend on the platform and the specific transaction."
+      ),
+
+      makeShoppingCheck(
+        "Buyer reviews — Not assessed",
+        "No verified-purchase reviews or independent customer feedback were checked by this endpoint."
+      )
+    );
+
+    shoppingSection.append(shoppingList);
+    card.append(shoppingSection);
+
+
+    /* 4. RECOMMENDATION */
+
+    const recommendation = el("div", "recommendation");
+
+    recommendation.append(
+      el("h4", "", "What should you do?")
+    );
+
+    let recommendationText;
+
+    if (impersonationFlagged) {
+      const brand = data.suspected_brand || "a recognized brand";
+
+      recommendationText =
+        `Warning: This hostname may be impersonating ${brand}. ` +
+        "It does not match the configured official domain. " +
+        (
+          phishingFlagged
+            ? "The machine-learning model also flagged this URL as potentially suspicious. "
+            : "The model did not flag this URL, but that does not establish that it is safe. "
+        ) +
+        "Do not enter passwords, payment information or other sensitive details until the website is independently verified.";
+
+    } else if (requiresReview) {
+      recommendationText =
+        "This URL requires further investigation. " +
+        (
+          data.domain_recognized === true
+            ? "The hostname matches a configured official platform domain, but the backend returned a review status for this particular URL. "
+            : "The hostname has not been confirmed by the configured official-domain list. "
+        ) +
+        "This is not a confirmed phishing verdict. Check the exact destination and independently investigate the seller, product and payment protection before purchasing.";
+
+    } else if (phishingFlagged) {
+      recommendationText =
+        "Treat this URL with caution. Do not enter sensitive information until you have independently checked the domain and destination. A suspicious URL prediction is a warning signal, not a final determination.";
+
+    } else if (
+      prediction === "LEGITIMATE" &&
+      data.domain_recognized === true
+    ) {
+      recommendationText =
+        "The domain is recognized and the model did not flag this URL. This is not a guarantee of safety. Before purchasing, still verify the specific seller, product details, payment method and buyer protection.";
+
+    } else if (data.domain_recognized === true) {
+      recommendationText =
+        "The hostname matches a configured official domain, but the model assessment is inconclusive. Verify the exact page and seller independently.";
+
+    } else {
+      recommendationText =
+        "The website has not been confirmed by the configured domain list. Check the spelling and official website address, investigate the seller independently, and avoid sending money outside protected payment channels.";
+    }
+
+    recommendation.append(
+      el("p", "", recommendationText)
+    );
+
+    card.append(recommendation);
+
+
+    /* 5. TECHNICAL DETAILS */
+
+    const details = el("details", "technical-details");
+
+    details.append(
+      el("summary", "", "View technical analysis details")
+    );
+
+    const technicalContent = el("div", "");
+
+    technicalContent.append(
+      el(
+        "p",
+        "feature-title",
+        "Backend prediction information"
+      )
+    );
+
+    const metadata = [
+      ["Hostname", data.hostname ?? domain],
+      ["User-facing assessment", riskText],
+      ["Assessment state", assessmentState],
+      ["Normalized model prediction", prediction],
+      ["Raw model prediction", data.model_prediction ?? "Not provided"],
+      ["Backend label", data.label ?? "Not provided"],
+
+      [
+        "Raw is_phishing value",
+        typeof data.is_phishing === "boolean"
+          ? String(data.is_phishing)
+          : "Not provided"
+      ],
+
+      [
+        "Domain recognized",
+        data.domain_recognized === true
+          ? "Yes"
+          : data.domain_recognized === false
+            ? "No"
+            : "Not provided"
+      ],
+
+      ["Domain match source", data.domain_match_source ?? "Not provided"],
+      ["Domain status", data.domain_status ?? "Not provided"],
+      ["Security assessment", data.security_assessment ?? "Not provided"],
+      ["Risk level from backend", data.risk_level ?? "Not provided"],
+
+      [
+        "Analysis time",
+        data.analysis_time != null
+          ? String(data.analysis_time) + " seconds"
+          : "Not provided"
+      ]
+    ];
+
+    const metadataList = el("div", "feature-list");
+
+    metadata.forEach(([key, value]) => {
+      metadataList.append(
+        el(
+          "div",
+          "feature-item",
+          key + ": " + String(value)
+        )
+      );
+    });
+
+    technicalContent.append(metadataList);
+
+
+    /* EXTRACTED FEATURES */
+
+    if (
+      data.features &&
+      typeof data.features === "object" &&
+      !Array.isArray(data.features)
+    ) {
+      technicalContent.append(
+        el(
+          "p",
+          "feature-title",
+          "Extracted URL features"
+        )
+      );
+
+      const featureList = el("div", "feature-list");
+
+      Object.entries(data.features).forEach(([key, value]) => {
+        featureList.append(
+          el(
+            "div",
+            "feature-item",
+            key.replaceAll("_", " ") + ": " + String(value)
+          )
+        );
+      });
+
+      technicalContent.append(featureList);
+    }
+
+    details.append(technicalContent);
+    card.append(details);
+
+
+    /* DISCLAIMER */
+
+    card.append(
+      el(
+        "p",
+        "disclaimer",
+        "Important: This report is an automated, model-based URL assessment. Domain recognition does not prove that a seller or product is genuine. A model prediction does not guarantee that a website is safe or malicious. A Requires Review result means that the URL needs further investigation, not that phishing has been confirmed. Seller reliability, product authenticity, certificates, buyer reviews and transaction protection are not assessed by this URL endpoint. Always verify important claims independently before making a purchase."
+      )
+    );
+
+    result.append(card);
+  }
+
+
+  /* =========================================
+     RECENT ANALYSES
+  ========================================= */
+
+  function updateHistory() {
+    historyList.replaceChildren();
+
+    if (!scans.length) {
+      historyList.append(
+        el(
+          "p",
+          "empty",
+          "Your recent analyses will appear here."
+        )
+      );
+
+      return;
+    }
+
+    scans.slice(0, 5).forEach(scan => {
+      const row = el("div", "history-row");
+
+      let safeHref = "";
+
+      try {
+        const parsed = new URL(scan.url);
+
+        if (["http:", "https:"].includes(parsed.protocol)) {
+          safeHref = parsed.href;
+        }
+      } catch {
+        // Keep invalid URLs as plain text.
+      }
+
+      let urlNode;
+
+      if (safeHref) {
+        urlNode = el("a", "history-url", scan.url);
+        urlNode.href = safeHref;
+        urlNode.target = "_blank";
+        urlNode.rel = "noopener noreferrer";
+      } else {
+        urlNode = el("span", "history-url", scan.url);
+      }
+
+      const label = el("span", "history-label", scan.risk);
+      const labelClass = getRiskClass(scan.risk, "");
+
+      if (labelClass) {
+        label.classList.add(labelClass);
+      }
+
+      row.append(urlNode, label);
+      historyList.append(row);
+    });
+  }
+
+
+
+  /* =========================================
+     ACCOUNT AUTHENTICATION
+  ========================================= */
+
+  function openAuthModal(mode = "register") {
+    setAuthMode(mode);
+    authMessage.textContent = "";
+    authModal.classList.add("open");
+    document.body.style.overflow = "hidden";
+    setTimeout(() => authEmail.focus(), 50);
+  }
+
+  function closeAuthModal() {
+    authModal.classList.remove("open");
+    document.body.style.overflow = "";
+    authMessage.textContent = "";
+  }
+
+  function setAuthMode(mode) {
+    authMode = mode;
+    const registering = mode === "register";
+    authTitle.textContent = registering ? "Create your account" : "Welcome back";
+    authDescription.textContent = registering
+      ? "Sign up to access website analysis and Alibaba buyer assessments."
+      : "Log in to continue to your TrustBridge AI workspace.";
+    authSubmitButton.textContent = registering ? "Create account" : "Log in";
+    authPassword.autocomplete = registering ? "new-password" : "current-password";
+    authPassword.placeholder = registering ? "At least 8 characters" : "Enter your password";
+    authSwitch.innerHTML = registering
+      ? 'Already registered? <button type="button" id="authSwitchButton">Log in</button>'
+      : 'New to TrustBridge AI? <button type="button" id="authSwitchButton">Create an account</button>';
+    document.getElementById("authSwitchButton").addEventListener("click", () => {
+      setAuthMode(registering ? "login" : "register");
+      authMessage.textContent = "";
+    });
+  }
+
+  function applyAuthState(authenticated, email = "") {
+    isAuthenticated = Boolean(authenticated);
+    authGate.hidden = isAuthenticated;
+    protectedTools.hidden = !isAuthenticated;
+    authNavActions.hidden = isAuthenticated;
+    accountStatus.hidden = !isAuthenticated;
+    accountEmail.textContent = email || "Signed in";
+  }
+
+  async function refreshAuthStatus() {
+    const response = await fetch("/auth/status", {
+      method: "GET",
+      headers: { "Accept": "application/json" },
+      cache: "no-store"
+    });
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error || "Could not check your account session.");
+    csrfToken = data.csrf_token || "";
+    applyAuthState(data.authenticated, data.email || "");
+    return data;
+  }
+
+  async function submitAuth(event) {
+    event.preventDefault();
+    if (!csrfToken) {
+      authMessage.textContent = "Your security session is refreshing. Please try again.";
+      try { await refreshAuthStatus(); } catch (error) { authMessage.textContent = error.message; }
+      return;
+    }
+
+    const email = authEmail.value.trim();
+    const password = authPassword.value;
+    if (!email || !password) {
+      authMessage.textContent = "Enter your email address and password.";
+      return;
+    }
+
+    authSubmitButton.disabled = true;
+    authSubmitButton.textContent = authMode === "register" ? "CREATING ACCOUNT..." : "LOGGING IN...";
+    authMessage.textContent = "";
+
+    try {
+      const endpoint = authMode === "register" ? "/auth/register" : "/auth/login";
+      const response = await fetch(endpoint, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "X-CSRF-Token": csrfToken
+        },
+        body: JSON.stringify({ email, password })
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "Authentication failed.");
+
+      csrfToken = data.csrf_token || "";
+      applyAuthState(true, data.email || email);
+      authForm.reset();
+      closeAuthModal();
+    } catch (error) {
+      authMessage.textContent = error.message || "Could not complete your request.";
+    } finally {
+      authSubmitButton.disabled = false;
+      authSubmitButton.textContent = authMode === "register" ? "Create account" : "Log in";
+    }
+  }
+
+  async function logout() {
+    if (!csrfToken) {
+      try { await refreshAuthStatus(); } catch (error) { console.error(error); }
+    }
+    try {
+      const response = await fetch("/auth/logout", {
+        method: "POST",
+        headers: { "X-CSRF-Token": csrfToken }
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "Could not log out.");
+      csrfToken = "";
+      applyAuthState(false);
+      await refreshAuthStatus();
+    } catch (error) {
+      alert(error.message || "Could not log out. Please refresh the page.");
+    }
+  }
+
+  document.getElementById("navLoginButton").addEventListener("click", () => openAuthModal("login"));
+  document.getElementById("navSignupButton").addEventListener("click", () => openAuthModal("register"));
+  document.getElementById("gateLoginButton").addEventListener("click", () => openAuthModal("login"));
+  document.getElementById("gateSignupButton").addEventListener("click", () => openAuthModal("register"));
+  document.getElementById("authCloseButton").addEventListener("click", closeAuthModal);
+  document.getElementById("logoutButton").addEventListener("click", logout);
+  authForm.addEventListener("submit", submitAuth);
+  authModal.addEventListener("click", event => {
+    if (event.target === authModal) closeAuthModal();
+  });
+  document.addEventListener("keydown", event => {
+    if (event.key === "Escape" && authModal.classList.contains("open")) closeAuthModal();
+  });
+
+
+  /* =========================================
+     FLASK BACKEND CONNECTION
+  ========================================= */
+
+  async function checkWebsite() {
+    if (requestInProgress) return;
+
+    let url;
+
+    try {
+      url = normalizeUrl(urlInput.value);
+    } catch (error) {
+      showError(error.message);
+      return;
+    }
+
+    requestInProgress = true;
+    checkButton.disabled = true;
+    checkButton.textContent = "ANALYZING...";
+
+    showLoading();
+
+    try {
+      const response = await fetch("/predict", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "X-CSRF-Token": csrfToken
+        },
+        body: JSON.stringify({ url })
+      });
+
+      let data;
+
+      try {
+        data = await response.json();
+      } catch {
+        throw new Error(
+          "The server returned an invalid response. Check the Flask backend."
+        );
+      }
+
+      if (!response.ok) {
+        if (response.status === 401 || data.authentication_required) {
+          applyAuthState(false);
+          openAuthModal("login");
+        }
+        throw new Error(
+          data.error ||
+          data.message ||
+          "The server could not analyze this URL."
+        );
+      }
+
+      if (
+        !data ||
+        typeof data !== "object" ||
+        Array.isArray(data)
+      ) {
+        throw new Error(
+          "The server returned an unexpected response."
+        );
+      }
+
+      showResults(data, url);
+
+      scans.unshift({
+        url: url,
+        risk: getRiskText(data)
+      });
+
+      updateHistory();
+
+    } catch (error) {
+      console.error("Analysis error:", error);
+
+      showError(
+        error.message ||
+        "Something went wrong while analyzing this URL."
+      );
+
+    } finally {
+      requestInProgress = false;
+      checkButton.disabled = false;
+      checkButton.textContent = "ANALYZE ↗";
+    }
+  }
+
+
+
+  /* =========================================
+     ALIBABA PRODUCT ASSESSMENT
+  ========================================= */
+
+  const productUrlInput = document.getElementById("productUrlInput");
+  const productCheckButton = document.getElementById("productCheckButton");
+  const productResult = document.getElementById("productResult");
+  let productRequestInProgress = false;
+
+  function showProductLoading() {
+    productResult.replaceChildren();
+    const row = el("div", "loading");
+    row.append(
+      el("span", "spinner"),
+      el("span", "", "Collecting available Alibaba product and seller evidence...")
+    );
+    productResult.append(row);
+  }
+
+  function showProductError(message) {
+    productResult.replaceChildren(el("div", "error", message));
+  }
+
+  function safeProductUrl(value) {
+    const raw = String(value || "").trim();
+    if (!raw) throw new Error("Please enter an Alibaba product URL.");
+    if (raw.length > 2048) throw new Error("The product URL is too long.");
+
+    let parsed;
+    try {
+      parsed = new URL(raw);
+    } catch {
+      throw new Error("Please enter a valid Alibaba product URL.");
+    }
+
+    const host = parsed.hostname.toLowerCase();
+    const validHost = host === "alibaba.com" || host.endsWith(".alibaba.com");
+    if (
+      !["http:", "https:"].includes(parsed.protocol) ||
+      !validHost ||
+      parsed.username ||
+      parsed.password ||
+      !parsed.pathname.startsWith("/product-detail/")
+    ) {
+      throw new Error(
+        "Enter a direct product-detail URL from alibaba.com. Other platforms and non-product pages are not supported."
+      );
+    }
+    return parsed.href;
+  }
+
+  function productText(value, fallback = "Not provided") {
+    if (value === null || value === undefined || value === "") return fallback;
+    if (typeof value === "object") return JSON.stringify(value);
+    return String(value);
+  }
+
+  function productMetric(value, label, note) {
+    return makeMetric(value, label, note);
+  }
+
+  function productSection(parent, heading) {
+    const section = el("div", "report-section");
+    section.append(el("h4", "", heading));
+    parent.append(section);
+    return section;
+  }
+
+  function addProductEvidence(parent, label, value) {
+    const item = el("div", "product-evidence-item");
+    item.append(
+      el("strong", "", label),
+      el("span", "", productText(value))
+    );
+    parent.append(item);
+  }
+
+  
+function renderProductAssessment(data, url) {
+    productResult.replaceChildren();
+
+    // The actual buyer report is nested inside marketplace_assessment.
+    const report = data.marketplace_assessment || data;
+
+    const card = el("div", "result-card");
+
+    const risk = report.risk_level || "Assessment unavailable";
+    const status = report.assessment_status || "Status unavailable";
+
+    /* HEADER */
+    const header = el("div", "result-head");
+    header.append(el("h3", "", "Buyer assessment report"));
+
+    const pill = el("span", "risk-pill", risk);
+    const normalizedRisk = risk.toLowerCase();
+
+    if (normalizedRisk.includes("insufficient") || normalizedRisk.includes("review")) {
+        pill.classList.add("review");
+    } else if (normalizedRisk.includes("high")) {
+        pill.classList.add("high");
+    } else if (normalizedRisk.includes("low")) {
+        pill.classList.add("low");
+    } else {
+        pill.classList.add("medium");
+    }
+
+    header.append(pill);
+    card.append(header);
+
+    /* PRODUCT INFORMATION */
+    const intro = el("div", "report-intro");
+
+    intro.append(
+        el("strong", "", "Product: "),
+        document.createTextNode(data.product_title || "Product title unavailable"),
+        document.createElement("br"),
+        el("strong", "", "Assessment status: "),
+        document.createTextNode(status),
+        document.createElement("br"),
+        el("strong", "", "Source URL: "),
+        document.createTextNode(url)
+    );
+
+    card.append(intro);
+
+    /* MAIN METRICS */
+    const metrics = el("div", "metrics");
+
+    metrics.append(
+        productMetric(
+            `${report.overall_trust_score ?? "N/A"}/100`,
+            "Overall buyer trust score",
+            "Evidence-based assessment; not a guarantee of safety."
+        ),
+        productMetric(
+            `${report.evidence_coverage ?? "N/A"}%`,
+            "Evidence coverage",
+            "How much of the expected evidence was available."
+        ),
+        productMetric(
+            data.buyer_recommendation?.priority || "REVIEW",
+            "Recommendation priority",
+            "Review the evidence before purchasing."
+        )
+    );
+
+    card.append(metrics);
+
+    /* 1. PLATFORM AUTHENTICITY */
+    const platformSection = productSection(card, "1. Platform authenticity");
+    const platform = report.platform || {};
+
+    addProductEvidence(platformSection, "Platform", platform.platform_name);
+    addProductEvidence(platformSection, "Domain", platform.domain);
+    addProductEvidence(platformSection, "Recognition status", platform.recognition_status);
+
+    addDetail(
+        platformSection,
+        platform.message || "Domain recognition does not verify the seller or product."
+    );
+
+    /* 2. ASSESSMENT DIMENSIONS */
+    const dimensionSection = productSection(card, "2. Assessment dimensions");
+    const dimensionGrid = el("div", "product-evidence-grid");
+
+    Object.entries(report.dimension_scores || {}).forEach(([key, value]) => {
+        addProductEvidence(
+            dimensionGrid,
+            key.replaceAll("_", " "),
+            `${value}/100`
+        );
+    });
+
+    dimensionSection.append(dimensionGrid);
+
+    /* 3. SELLER EVIDENCE */
+
+const sellerSection = productSection(card, "3. Seller evidence");
+
+const supplier = data.supplier || {};
+const verification = data.verification_comparison || {};
+
+// Use supplier fields first, then fall back to the
+// verification comparison returned by the backend.
+const productEndpointClaim =
+    supplier.product_endpoint_reported_verified ??
+    verification.product_endpoint_claim;
+
+const supplierProfileClaim =
+    supplier.supplier_profile_reported_verified ??
+    verification.supplier_profile_endpoint_claim;
+
+function verificationLabel(value) {
+    if (value === true) return "Verified";
+    if (value === false) return "Not verified";
+    return "Not provided";
+}
+
+addProductEvidence(
+    sellerSection,
+    "Supplier name",
+    supplier.name || "Not available"
+);
+
+addProductEvidence(
+    sellerSection,
+    "Years on Alibaba",
+    supplier.years_on_platform != null
+        ? `${supplier.years_on_platform} year(s)`
+        : "Not available"
+);
+
+addProductEvidence(
+    sellerSection,
+    "Product endpoint claim",
+    verificationLabel(productEndpointClaim)
+);
+
+addProductEvidence(
+    sellerSection,
+    "Supplier profile claim",
+    verificationLabel(supplierProfileClaim)
+);
+
+addProductEvidence(
+    sellerSection,
+    "Gold Supplier status",
+    supplier.gold_supplier === true
+        ? "Yes"
+        : supplier.gold_supplier === false
+            ? "No"
+            : "Not available"
+);
+
+addProductEvidence(
+    sellerSection,
+    "Provider verification status",
+    verification.status ||
+    supplier.verification_status ||
+    data.verification_status ||
+    "Not available"
+);
+
+addDetail(
+    sellerSection,
+    "The two verification claims are provider-reported results, not independent verification by TrustBridge."
+);
+
+if (verification.conflict === true) {
+    addDetail(
+        sellerSection,
+        "⚠ The product endpoint and supplier profile endpoint returned conflicting verification claims for this supplier."
+    );
+}
+
+const sellerEvidence = report.evidence?.seller || [];
+
+sellerEvidence.forEach(item => {
+    addDetail(sellerSection, "• " + item);
+});
+
+if (!sellerEvidence.length) {
+    addDetail(sellerSection, "No additional seller evidence was returned.");
+}
+
+    /* 4. PRODUCT AND LISTING EVIDENCE */
+    const productEvidenceSection = productSection(
+        card,
+        "4. Product and listing evidence"
+    );
+
+    const productDetails = report.dimension_details?.product || {};
+
+    addProductEvidence(
+        productEvidenceSection,
+        "Assessment basis",
+        productDetails.assessment_basis
+    );
+
+    addProductEvidence(
+        productEvidenceSection,
+        "Product reliability score",
+        productDetails.score === undefined ? "Not available" : `${productDetails.score}/100`
+    );
+
+    addProductEvidence(
+        productEvidenceSection,
+        "Independent quality evidence",
+        productDetails.quality_evidence_available ? "Available" : "Not available"
+    );
+
+    (productDetails.evidence || []).forEach(item => {
+    let formattedItem = String(item);
+
+    formattedItem = formattedItem.replace(
+        /\{'quantity':\s*(\d+),\s*'unit':\s*'([^']+)'\}/g,
+        "$1 $2"
+    );
+
+    formattedItem = formattedItem.replace(
+        /\[\{'min_quantity':\s*(\d+),\s*'max_quantity':\s*(\d+),\s*'days':\s*(\d+)\}\]/g,
+        "$3 days for orders of $1–$2 units"
+    );
+
+    addDetail(productEvidenceSection, "• " + formattedItem);
+});
+
+    /* 5. TRANSACTION PROTECTION */
+    const protectionSection = productSection(card, "5. Transaction protection");
+    const protectionDetails = report.dimension_details?.protection || {};
+    const protectionPolicy = report.platform_protection_policy?.protection_information || {};
+
+    addProductEvidence(
+        protectionSection,
+        "Protection score",
+        protectionDetails.score === undefined ? "Not available" : `${protectionDetails.score}/100`
+    );
+
+    addProductEvidence(
+        protectionSection,
+        "Platform protection",
+        protectionPolicy.name || "Trade Assurance"
+    );
+
+    addDetail(
+        protectionSection,
+        protectionPolicy.description ||
+        "Specific order eligibility has not been confirmed."
+    );
+
+    (protectionPolicy.conditions || []).forEach(condition => {
+        addDetail(protectionSection, "• " + condition);
+    });
+
+    (protectionDetails.warnings || []).forEach(warning => {
+        addDetail(protectionSection, "⚠ " + warning);
+    });
+
+    /* 6. CERTIFICATE EVIDENCE */
+    const certificateSection = productSection(card, "6. Certificate evidence");
+
+    const certificate =
+        report.certificate_assessment ||
+        data.certificate_evidence ||
+        {};
+
+    addProductEvidence(certificateSection, "Certificate status", certificate.status);
+    addProductEvidence(
+        certificateSection,
+        "Certificate number",
+        certificate.certificate_number || "No certificate provided"
+    );
+    addProductEvidence(
+        certificateSection,
+        "Independently verified",
+        certificate.independently_verified ? "Yes" : "No"
+    );
+
+    /* IMPORTANT WARNINGS */
+    const warnings = report.key_warnings || [];
+
+    if (warnings.length) {
+        const warningSection = productSection(card, "Important warnings");
+        const warningList = el("div", "product-warning-list");
+
+        warnings.forEach(warning => {
+            warningList.append(
+                el("div", "product-warning", "⚠ " + warning)
+            );
+        });
+
+        warningSection.append(warningList);
+    }
+
+    /* MISSING INFORMATION */
+    const missing = report.missing_information || [];
+
+    if (missing.length) {
+        const missingSection = productSection(card, "Evidence still missing");
+
+        missing.forEach(item => {
+            addDetail(
+                missingSection,
+                "• " + item.replaceAll("_", " ")
+            );
+        });
+    }
+
+    /* BUYER RECOMMENDATION */
+    const recommendationBox = el("div", "recommendation");
+
+    recommendationBox.append(
+        el("h4", "", "Buyer recommendation"),
+        el(
+            "p",
+            "",
+            data.buyer_recommendation?.recommendation ||
+            report.recommendation ||
+            "Verify the seller, product and transaction protection before purchasing."
+        )
+    );
+
+    card.append(recommendationBox);
+
+    /* DISCLAIMER */
+    card.append(
+        el(
+            "p",
+            "disclaimer",
+            report.verification_note ||
+            data.evidence_note ||
+            "This is a preliminary evidence-based assessment. Missing evidence is not proof of fraud."
+        )
+    );
+
+    /* COMPLETE TECHNICAL REPORT */
+    const details = document.createElement("details");
+    details.className = "technical-details";
+
+    details.append(
+        el("summary", "", "View complete assessment data")
+    );
+
+    const pre = el("pre", "product-json");
+    pre.textContent = JSON.stringify(data, null, 2);
+
+    details.append(pre);
+    card.append(details);
+
+    productResult.append(card);
+}
+
+
+ 
+async function assessProduct() {
+    if (productRequestInProgress) return;
+
+    let url;
+
+    try {
+        url = safeProductUrl(productUrlInput.value);
+    } catch (error) {
+        showProductError(error.message);
+        return;
+    }
+
+    productRequestInProgress = true;
+    productCheckButton.disabled = true;
+    productCheckButton.textContent = "ASSESSING...";
+    showProductLoading();
+
+    try {
+        const response = await fetch("/assess-product", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "X-CSRF-Token": csrfToken
+            },
+            body: JSON.stringify({ url })
+        });
+
+        let data;
+
+        try {
+            data = await response.json();
+        } catch {
+            throw new Error(
+                "The server returned an invalid response. Check the Flask backend."
+            );
+        }
+
+        console.log("TRUSTBRIDGE PRODUCT API RESPONSE:", data);
 
         if (!response.ok) {
-
+            if (response.status === 401 || data.authentication_required) {
+                applyAuthState(false);
+                openAuthModal("login");
+            }
             throw new Error(
-
                 data.error ||
-
-                "Prediction failed."
-
+                data.message ||
+                "The product could not be assessed."
             );
-
         }
 
-        // ==========================================
-
-        // GET RESULTS
-
-        // ==========================================
-
-        const prediction =
-
-            data.prediction;
-
-        const confidence =
-
-            data.confidence;
-
-        const trustScore =
-
-            data.trust_score;
-
-        const riskLevel =
-
-            data.risk_level;
-
-        const featureData =
-
-            data.features || {};
-
-        // ==========================================
-
-        // BUILD INDICATORS
-
-        // ==========================================
-
-        const indicators = [];
-
         if (
-
-            featureData.https_flag === 0
-
+            !data ||
+            typeof data !== "object" ||
+            Array.isArray(data)
         ) {
-
-            indicators.push(
-
-                "⚠️ HTTPS is not enabled"
-
+            throw new Error(
+                "The server returned an unexpected assessment response."
             );
-
-        } else {
-
-            indicators.push(
-
-                "✓ HTTPS connection detected"
-
-            );
-
         }
 
-        if (
+        renderProductAssessment(data, url);
 
-            featureData.has_ip_address === 1
+    } catch (error) {
+        console.error("Product assessment error:", error);
 
-        ) {
+        showProductError(
+            error.message ||
+            "Something went wrong while assessing this product."
+        );
 
-            indicators.push(
+    } finally {
+        productRequestInProgress = false;
+        productCheckButton.disabled = false;
+        productCheckButton.textContent = "ASSESS PRODUCT ↗";
+    }
+}
 
-                "⚠️ IP address used instead of a domain name"
 
-            );
+/* =========================================
+   EVENT LISTENERS
+========================================= */
 
-        }
+checkButton.addEventListener("click", checkWebsite);
 
-        if (
+productCheckButton.addEventListener("click", assessProduct);
 
-            featureData.has_hyphen_in_domain === 1
-
-        ) {
-
-            indicators.push(
-
-                "⚠️ Hyphen detected in domain"
-
-            );
-
-        }
-
-        if (
-
-            featureData.suspicious_file_extension === 1
-
-        ) {
-
-            indicators.push(
-
-                "⚠️ Suspicious file extension detected"
-
-            );
-
-        }
-
-        if (
-
-            featureData.subdomain_count > 2
-
-        ) {
-
-            indicators.push(
-
-                "⚠️ Multiple subdomain levels detected"
-
-            );
-
-        }
-
-        if (
-
-            featureData.query_param_count > 3
-
-        ) {
-
-            indicators.push(
-
-                "⚠️ Multiple query parameters detected"
-
-            );
-
-        }
-
-        if (
-
-            featureData.url_length > 100
-
-        ) {
-
-            indicators.push(
-
-                "⚠️ Unusually long URL"
-
-            );
-
-        }
-
-        if (
-
-            featureData.percentage_numeric_chars > 0.30
-
-        ) {
-
-            indicators.push(
-
-                "⚠️ High proportion of numeric characters"
-
-            );
-
-        }
-
-        if (
-
-            indicators.length === 0
-
-        ) {
-
-            indicators.push(
-
-                "✓ No major URL-level warning indicators detected"
-
-            );
-
-        }
-
-        // ==========================================
-
-        // SECURITY RISK BREAKDOWN
-
-        // ==========================================
-
-        const securitySignals = [];
-
-        let riskFactors = 0;
-
-        // HTTPS
-
-        if (
-
-            featureData.https_flag === 1
-
-        ) {
-
-            securitySignals.push(`
-
-                <div class="indicator security-safe">
-
-                    ✓ HTTPS enabled
-
-                </div>
-
-            `);
-
-        } else {
-
-            securitySignals.push(`
-
-                <div class="indicator security-danger">
-
-                    ⚠️ HTTPS not enabled
-
-                </div>
-
-            `);
-
-            riskFactors++;
-
-        }
-
-        // IP address
-
-        if (
-
-            featureData.has_ip_address === 1
-
-        ) {
-
-            securitySignals.push(`
-
-                <div class="indicator security-danger">
-
-                    ⚠️ IP address detected instead of a domain name
-
-                </div>
-
-            `);
-
-            riskFactors++;
-
-        } else {
-
-            securitySignals.push(`
-
-                <div class="indicator security-safe">
-
-                    ✓ No IP address detected
-
-                </div>
-
-            `);
-
-        }
-
-        // Suspicious extension
-
-        if (
-
-            featureData.suspicious_file_extension === 1
-
-        ) {
-
-            securitySignals.push(`
-
-                <div class="indicator security-danger">
-
-                    ⚠️ Suspicious file extension detected
-
-                </div>
-
-            `);
-
-            riskFactors++;
-
-        } else {
-
-            securitySignals.push(`
-
-                <div class="indicator security-safe">
-
-                    ✓ No suspicious file extension
-
-                </div>
-
-            `);
-
-        }
-
-        // URL length
-
-        if (
-
-            featureData.url_length > 100
-
-        ) {
-
-            securitySignals.push(`
-
-                <div class="indicator security-warning">
-
-                    ⚠️ Unusually long URL
-
-                </div>
-
-            `);
-
-            riskFactors++;
-
-        } else {
-
-            securitySignals.push(`
-
-                <div class="indicator security-safe">
-
-                    ✓ Normal URL length
-
-                </div>
-
-            `);
-
-        }
-
-        // Subdomains
-
-        if (
-
-            featureData.subdomain_count > 2
-
-        ) {
-
-            securitySignals.push(`
-
-                <div class="indicator security-warning">
-
-                    ⚠️ Multiple subdomain levels detected
-
-                </div>
-
-            `);
-
-            riskFactors++;
-
-        } else {
-
-            securitySignals.push(`
-
-                <div class="indicator security-safe">
-
-                    ✓ No excessive subdomains
-
-                </div>
-
-            `);
-
-        }
-
-        // Query parameters
-
-        if (
-
-            featureData.query_param_count > 3
-
-        ) {
-
-            securitySignals.push(`
-
-                <div class="indicator security-warning">
-
-                    ⚠️ Multiple query parameters detected
-
-                </div>
-
-            `);
-
-            riskFactors++;
-
-        }
-
-        // Numeric ratio
-
-        if (
-
-            featureData.percentage_numeric_chars > 0.30
-
-        ) {
-
-            securitySignals.push(`
-
-                <div class="indicator security-warning">
-
-                    ⚠️ High proportion of numeric characters
-
-                </div>
-
-            `);
-
-            riskFactors++;
-
-        }
-
-        // Hyphen
-
-        if (
-
-            featureData.has_hyphen_in_domain === 1
-
-        ) {
-
-            securitySignals.push(`
-
-                <div class="indicator security-warning">
-
-                    ⚠️ Hyphen detected in domain
-
-                </div>
-
-            `);
-
-            riskFactors++;
-
-        } else {
-
-            securitySignals.push(`
-
-                <div class="indicator security-safe">
-
-                    ✓ No hyphen detected in domain
-
-                </div>
-
-            `);
-
-        }
-
-        // ==========================================
-
-        // SECURITY SUMMARY
-
-        // ==========================================
-
-        let securitySummary = "";
-
-        if (
-
-            riskFactors === 0
-
-        ) {
-
-            securitySummary = `
-
-                <div class="security-summary security-safe">
-
-                    🟢 Risk factors detected: 0
-
-                    <br><br>
-
-                    No major URL-level warning
-
-                    indicators were detected.
-
-                </div>
-
-            `;
-
-        } else if (
-
-            riskFactors <= 2
-
-        ) {
-
-            securitySummary = `
-
-                <div class="security-summary security-warning">
-
-                    🟡 Risk factors detected:
-
-                    ${riskFactors}
-
-                    <br><br>
-
-                    Some URL characteristics
-
-                    deserve additional attention.
-
-                </div>
-
-            `;
-
-        } else {
-
-            securitySummary = `
-
-                <div class="security-summary security-danger">
-
-                    🔴 Risk factors detected:
-
-                    ${riskFactors}
-
-                    <br><br>
-
-                    Multiple potentially risky
-
-                    URL characteristics were detected.
-
-                </div>
-
-            `;
-
-        }
-
-        // ==========================================
-
-        // RISK COLOR
-
-        // ==========================================
-
-        let riskClass =
-
-            "medium-risk";
-
-        if (
-
-            riskLevel === "Low Risk"
-
-        ) {
-
-            riskClass =
-
-                "low-risk";
-
-        } else if (
-
-            riskLevel === "High Risk"
-
-        ) {
-
-            riskClass =
-
-                "high-risk";
-
-        }
-
-        // ==========================================
-
-        // WHY THIS SCORE
-
-        // ==========================================
-
-        let explanation = "";
-
-        if (
-
-            prediction === 1
-
-        ) {
-
-            explanation = `
-
-                <div class="explanation-box">
-
-                    <div class="explanation-title">
-
-                        💡 Why this score?
-
-                    </div>
-
-                    <div class="explanation-text">
-
-                        The model classified this URL
-
-                        as <strong>likely legitimate</strong>
-
-                        based on the URL characteristics
-
-                        it analyzed.
-
-                        <br><br>
-
-                        ${
-
-                            featureData.https_flag === 1
-
-                            ? `<span class="positive">
-
-                                ✓ HTTPS is enabled.
-
-                               </span><br>`
-
-                            : `<span class="warning">
-
-                                ⚠️ HTTPS is not enabled.
-
-                               </span><br>`
-
-                        }
-
-                        ${
-
-                            featureData.has_ip_address === 0
-
-                            ? `<span class="positive">
-
-                                ✓ A normal domain name is being used.
-
-                               </span><br>`
-
-                            : `<span class="danger">
-
-                                ⚠️ An IP address is being used instead of a domain.
-
-                               </span><br>`
-
-                        }
-
-                        ${
-
-                            featureData.suspicious_file_extension === 0
-
-                            ? `<span class="positive">
-
-                                ✓ No suspicious file extension was detected.
-
-                               </span><br>`
-
-                            : `<span class="warning">
-
-                                ⚠️ A suspicious file extension was detected.
-
-                               </span><br>`
-
-                        }
-
-                        ${
-
-                            featureData.has_hyphen_in_domain === 0
-
-                            ? `<span class="positive">
-
-                                ✓ No hyphen was detected in the domain.
-
-                               </span>`
-
-                            : `<span class="warning">
-
-                                ⚠️ A hyphen was detected in the domain.
-
-                               </span>`
-
-                        }
-
-                    </div>
-
-                </div>
-
-            `;
-
-        } else {
-
-            explanation = `
-
-                <div class="explanation-box">
-
-                    <div class="explanation-title">
-
-                        💡 Why this score?
-
-                    </div>
-
-                    <div class="explanation-text">
-
-                        The model classified this URL
-
-                        as <strong>potentially suspicious</strong>
-
-                        because one or more URL characteristics
-
-                        resemble patterns found in risky URLs.
-
-                        <br><br>
-
-                        ${
-
-                            featureData.https_flag === 0
-
-                            ? `<span class="danger">
-
-                                ⚠️ HTTPS is not enabled.
-
-                               </span><br>`
-
-                            : `<span class="positive">
-
-                                ✓ HTTPS is enabled.
-
-                               </span><br>`
-
-                        }
-
-                        ${
-
-                            featureData.has_ip_address === 1
-
-                            ? `<span class="danger">
-
-                                ⚠️ An IP address is being used instead of a domain.
-
-                               </span><br>`
-
-                            : `<span class="positive">
-
-                                ✓ A normal domain name is being used.
-
-                               </span><br>`
-
-                        }
-
-                        ${
-
-                            featureData.suspicious_file_extension === 1
-
-                            ? `<span class="danger">
-
-                                ⚠️ A suspicious file extension was detected.
-
-                               </span><br>`
-
-                            : `<span class="positive">
-
-                                ✓ No suspicious file extension was detected.
-
-                               </span><br>`
-
-                        }
-
-                        ${
-
-                            featureData.has_hyphen_in_domain === 1
-
-                            ? `<span class="warning">
-
-                                ⚠️ A hyphen was detected in the domain.
-
-                               </span>`
-
-                            : `<span class="positive">
-
-                                ✓ No hyphen was detected in the domain.
-
-                               </span>`
-
-                        }
-
-                    </div>
-
-                </div>
-
-            `;
-
-        }
-
-        // ==========================================
-
-        // TECHNICAL SIGNALS
-
-        // ==========================================
-
-        const technicalSignals = `
-
-            <div class="section-title">
-
-                🔍 Technical URL Signals
-
-            </div>
-
-            <div class="indicator">
-
-                URL Length:
-
-                <strong>
-
-                    ${featureData.url_length}
-
-                </strong>
-
-            </div>
-
-            <div class="indicator">
-
-                IP Address:
-
-                <strong>
-
-                    ${
-
-                        featureData.has_ip_address === 1
-
-                        ? "⚠️ Detected"
-
-                        : "✓ Not detected"
-
-                    }
-
-                </strong>
-
-            </div>
-
-            <div class="indicator">
-
-                Domain Dots:
-
-                <strong>
-
-                    ${featureData.dot_count}
-
-                </strong>
-
-            </div>
-
-            <div class="indicator">
-
-                HTTPS:
-
-                <strong>
-
-                    ${
-
-                        featureData.https_flag === 1
-
-                        ? "✓ Enabled"
-
-                        : "⚠️ Not enabled"
-
-                    }
-
-                </strong>
-
-            </div>
-
-            <div class="indicator">
-
-                URL Entropy:
-
-                <strong>
-
-                    ${
-
-                        Number(
-
-                            featureData.url_entropy
-
-                        ).toFixed(2)
-
-                    }
-
-                </strong>
-
-            </div>
-
-            <div class="indicator">
-
-                Token Count:
-
-                <strong>
-
-                    ${featureData.token_count}
-
-                </strong>
-
-            </div>
-
-            <div class="indicator">
-
-                Subdomains:
-
-                <strong>
-
-                    ${featureData.subdomain_count}
-
-                </strong>
-
-            </div>
-
-            <div class="indicator">
-
-                Query Parameters:
-
-                <strong>
-
-                    ${featureData.query_param_count}
-
-                </strong>
-
-            </div>
-
-            <div class="indicator">
-
-                TLD Length:
-
-                <strong>
-
-                    ${featureData.tld_length}
-
-                </strong>
-
-            </div>
-
-            <div class="indicator">
-
-                Suspicious File Extension:
-
-                <strong>
-
-                    ${
-
-                        featureData.suspicious_file_extension === 1
-
-                        ? "⚠️ Detected"
-
-                        : "✓ Not detected"
-
-                    }
-
-                </strong>
-
-            </div>
-
-            <div class="indicator">
-
-                Domain Length:
-
-                <strong>
-
-                    ${featureData.domain_name_length}
-
-                </strong>
-
-            </div>
-
-            <div class="indicator">
-
-                Numeric Character Ratio:
-
-                <strong>
-
-                    ${
-
-                        (
-
-                            Number(
-
-                                featureData.percentage_numeric_chars
-
-                            ) * 100
-
-                        ).toFixed(2)
-
-                    }%
-
-                </strong>
-
-            </div>
-
-            <div class="indicator">
-
-                Path Length:
-
-                <strong>
-
-                    ${featureData.path_length}
-
-                </strong>
-
-            </div>
-
-            <div class="indicator">
-
-                Hyphen in Domain:
-
-                <strong>
-
-                    ${
-
-                        featureData.has_hyphen_in_domain === 1
-
-                        ? "⚠️ Detected"
-
-                        : "✓ Not detected"
-
-                    }
-
-                </strong>
-
-            </div>
-
-        `;
-
-        // ==========================================
-
-        // SECURITY SIGNALS HTML
-
-        // ==========================================
-
-        const securityBreakdown = `
-
-            <div class="security-box">
-
-                <div class="security-title">
-
-                    🛡️ Security Signals
-
-                </div>
-
-                ${securitySignals.join("")}
-
-                ${securitySummary}
-
-            </div>
-
-        `;
-
-        // ==========================================
-
-        // SUSPICIOUS RESULT
-
-        // ==========================================
-
-        if (
-
-            prediction === 0
-
-        ) {
-scanHistory.unshift({
-
-    url: cleanUrl,
-
-    score: trustScore,
-
-    risk: riskLevel
-
+productUrlInput.addEventListener("keydown", event => {
+    if (event.key === "Enter") {
+        assessProduct();
+    }
 });
 
-updateHistory();
-            result.innerHTML = `
-
-                <div class="result-card">
-
-                    <div class="result-title suspicious">
-
-                        ⚠️ Potentially Suspicious
-
-                    </div>
-
-                  <div class="trust-score-box">
-
-    <div class="trust-number">
-
-        ${trustScore}
-
-        <span>/100</span>
-
-    </div>
-
-    <div class="trust-label">
-
-        🛡️ Trust Score
-
-    </div>
-
-</div>
-
-<div class="progress-container">
-
-    <div
-
-        class="progress-bar ${
-
-            trustScore >= 80
-
-                ? "progress-low"
-
-                : trustScore >= 50
-
-                    ? "progress-medium"
-
-                    : "progress-high"
-
-        }"
-
-        style="width:${trustScore}%">
-
-    </div>
-
-</div>
-
-                    <div class="risk ${riskClass}">
-
-                        ${riskLevel}
-
-                    </div>
-
-                    <div class="score">
-
-                        AI Confidence:
-
-                        <strong>
-
-                            ${confidence}%
-
-                        </strong>
-
-                    </div>
-
-                    <div class="score">
-
-    ⏱️ Analysis Time:
-
-    <strong>
-
-        ${analysisTime} seconds
-
-    </strong>
-
-</div>
-
-                    <div class="section-title">
-
-                        🔍 URL Analysis
-
-                    </div>
-
-                    <div class="url-display">
-
-                        ${cleanUrl}
-
-                    </div>
-
-                    <div class="section-title">
-
-                        URL Indicators
-
-                    </div>
-
-                    ${indicators.map(
-
-                        item => `
-
-                            <div class="indicator">
-
-                                ${item}
-
-                            </div>
-
-                        `
-
-                    ).join("")}
-
-                    ${securityBreakdown}
-
-                    ${explanation}
-
-                    ${technicalSignals}
-
-                    <p class="safe-message">
-
-                        TrustBridge AI detected
-
-                        characteristics associated
-
-                        with potentially risky URLs.
-
-                        Verify the website before
-
-                        sharing personal or financial
-
-                        information.
-
-                    </p>
-
-                </div>
-
-            `;
-
-        } else {
-
-            // ======================================
-
-            // LEGITIMATE RESULT
-
-            // ======================================
-scanHistory.unshift({
-
-    url: cleanUrl,
-
-    score: trustScore,
-
-    risk: riskLevel
-
+urlInput.addEventListener("keydown", event => {
+    if (event.key === "Enter") {
+        checkWebsite();
+    }
 });
 
+
+/* =========================================
+   REAL CIRCULAR PAGE MAGNIFIER
+========================================= */
+(() => {
+  if (window.matchMedia("(pointer: coarse)").matches) return;
+  const diameter = 190, radius = diameter / 2, zoom = 1.65;
+  const lens = document.createElement("div");
+  lens.id = "tb-magnifier-lens";
+  const content = document.createElement("div");
+  content.id = "tb-magnifier-content";
+  lens.appendChild(content);
+  document.body.appendChild(lens);
+  let pageClone = null;
+  let cloneHeight = 0;
+
+  function rebuildClone() {
+    content.replaceChildren();
+    pageClone = document.body.cloneNode(true);
+    pageClone.querySelectorAll("script, #tb-magnifier-lens").forEach(node => node.remove());
+    pageClone.removeAttribute("id");
+    pageClone.style.position = "absolute";
+    pageClone.style.left = "0";
+    pageClone.style.top = "0";
+    pageClone.style.width = window.innerWidth + "px";
+    cloneHeight = document.documentElement.scrollHeight;
+    pageClone.style.height = cloneHeight + "px";
+    pageClone.style.minHeight = cloneHeight + "px";
+    pageClone.style.margin = "0";
+    pageClone.style.pointerEvents = "none";
+    pageClone.style.overflow = "visible";
+    content.appendChild(pageClone);
+  }
+
+  document.addEventListener("mousemove", event => {
+    if (!pageClone) rebuildClone();
+    const x = event.clientX, y = event.clientY;
+    lens.style.display = "block";
+    lens.style.left = (x - radius) + "px";
+    lens.style.top = (y - radius) + "px";
+    const docX = x + window.scrollX, docY = y + window.scrollY;
+    content.style.width = window.innerWidth + "px";
+    content.style.height = cloneHeight + "px";
+    content.style.transform = `translate(${radius - docX * zoom}px, ${radius - docY * zoom}px) scale(${zoom})`;
+  }, { passive:true });
+  document.addEventListener("mouseleave", () => { lens.style.display = "none"; });
+  window.addEventListener("resize", () => { pageClone = null; });
+  window.addEventListener("scroll", () => { pageClone = null; }, { passive:true });
+  document.addEventListener("keydown", event => { if (event.key === "Escape") lens.style.display = "none"; });
+})();
+
+/* =========================================
+   INITIALIZE PAGE
+========================================= */
+
 updateHistory();
+applyAuthState(false);
+refreshAuthStatus().catch(error => {
+  console.error("Authentication initialization failed:", error);
+  authMessage.textContent = "Account service is temporarily unavailable. Please refresh the page.";
+});
 
-            result.innerHTML = `
-
-                <div class="result-card">
-
-                    <div class="result-title legitimate">
-
-                        ✅ Likely Legitimate
-
-                    </div>
-
-                    <div class="score">
-
-    🛡️ Trust Score:
-
-    <strong>${trustScore}/100</strong>
-
-</div>
-
-<div class="progress-container">
-
-    <div
-
-        class="progress-bar ${
-
-            trustScore >= 80
-
-                ? "progress-low"
-
-                : trustScore >= 50
-
-                    ? "progress-medium"
-
-                    : "progress-high"
-
-        }"
-
-        style="width:${trustScore}%">
-
-    </div>
-
-</div>
-
-                    <div class="risk ${riskClass}">
-
-                        ${riskLevel}
-
-                    </div>
-
-                    <div class="score">
-
-                        AI Confidence:
-
-                        <strong>
-
-                            ${confidence}%
-
-                        </strong>
-
-                    </div>
-
-                    <div class="score">
-
-    ⏱️ Analysis Time:
-
-    <strong>
-
-        ${analysisTime} seconds
-
-    </strong>
-
-</div>
-                    <div class="section-title">
-
-                        🔍 URL Analysis
-
-                    </div>
-
-                    <div class="url-display">
-
-                        ${cleanUrl}
-
-                    </div>
-
-                    <div class="section-title">
-
-                        URL Indicators
-
-                    </div>
-
-                    ${indicators.map(
-
-                        item => `
-
-                            <div class="indicator">
-
-                                ${item}
-
-                            </div>
-
-                        `
-
-                    ).join("")}
-
-                    ${securityBreakdown}
-
-                    ${explanation}
-
-                    ${technicalSignals}
-
-                    <p class="safe-message">
-
-                        The AI model did not detect
-
-                        strong URL-level signals
-
-                        associated with phishing
-
-                        in this analysis.
-
-                        However, no automated system
-
-                        can guarantee that a website
-
-                        is completely safe.
-
-                    </p>
-
-                </div>
-
-            `;
-
-        }
-
-    }
-
-    catch (error) {
-
-        console.error(error);
-
-        result.innerHTML = `
-
-            <div class="result-card">
-
-                <div class="result-title suspicious">
-
-                    ❌ Analysis Error
-
-                </div>
-
-                <p class="safe-message">
-
-                    ${error.message}
-
-                </p>
-
-            </div>
-
-        `;
-
-    }
-
-    finally {
-
-        button.disabled = false;
-
-    }
-
-}
-function updateHistory() {
-
-    const history = document.getElementById("history");
-
-    history.innerHTML = `
-
-        <h3>📋 Recent Scans</h3>
-
-        ${scanHistory.map(item => `
-
-            <div class="history-item">
-
-                ${item.risk}
-
-                <br>
-
-                ${item.url}
-
-                <br>
-
-                Trust Score: ${item.score}/100
-
-            </div>
-
-        `).join("")}
-
-    `;
-
-}
 </script>
 
 </body>
-
 </html>

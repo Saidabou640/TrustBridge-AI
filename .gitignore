@@ -1,39 +1,53 @@
-# Python
-
-_pycache_/
-
+# Python cache
+__pycache__/
 *.py[cod]
-
 *.pyo
 
-# Virtual environment
-
+# Virtual environments
 venv/
-
 .venv/
-
 env/
 
-# Environment variables / secrets
-
+# Secrets
 .env
+.env.*
 
-# VS Code
+# Local databases
+instance/
+*.db
+*.sqlite
+*.sqlite3
 
+# Editors and operating systems
 .vscode/
-
-# OS files
-
 .DS_Store
-
 Thumbs.db
 
 # Jupyter
-
 .ipynb_checkpoints/
 
 # Temporary files
-
 *.log
-
 *.tmp
+
+# Datasets and evidence
+data/
+*_dataset*.csv
+*_results.csv
+*_evidence*.json
+
+# Backups
+*_backup*
+*_before_*.html
+
+# Keep only the live homepage in templates
+templates/*
+!templates/index.html
+
+# Local evaluation and research artifacts
+*_results.csv
+*_evaluation.py
+*_evaluation.csv
+test_*.py
+prepare_clean_test.py
+__pycache__/
